@@ -17,23 +17,33 @@ BLOCK = (
     "Never change numerical results.\n"
     "<!-- ===== SHARED AGENT CORE — end ===== -->"
 )
+FACTOR_MODELS_BLOCK = BLOCK.replace(
+    "Last synced 2026-09-13, agent core v1.6 -->",
+    "Last synced 2026-10-20, agent core v1.6; scoped FactorModels amendment -->",
+)
 
 
 @unittest.skipUnless(
     shutil.which("pwsh"), "PowerShell 7 is required for the local policy tool"
 )
 class ManifestLineEndingTests(unittest.TestCase):
-    def check_source(self, source):
+    def check_source(self, source, *, factor_models=None):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            (root / "Package").mkdir()
-            (root / "Package/AGENTS.md").write_bytes(source.encode("utf-8"))
+            sources = {"Package": source}
+            reviewed_blocks = {"Package": BLOCK}
+            if factor_models is not None:
+                sources["FactorModels"] = factor_models
+                reviewed_blocks["FactorModels"] = FACTOR_MODELS_BLOCK
+            for name, content in sources.items():
+                (root / name).mkdir()
+                (root / name / "AGENTS.md").write_bytes(content.encode("utf-8"))
             registry = root / "registry.json"
             registry.write_text(
                 json.dumps(
                     {
                         "agent_core_version": "1.6",
-                        "packages": [{"local_dir": "Package"}],
+                        "packages": [{"local_dir": name} for name in sources],
                     }
                 ),
                 encoding="utf-8",
@@ -45,7 +55,8 @@ class ManifestLineEndingTests(unittest.TestCase):
                         "version": "1.6",
                         "date": "2026-09-13",
                         "sha256": {
-                            "Package": hashlib.sha256(BLOCK.encode("utf-8")).hexdigest()
+                            name: hashlib.sha256(block.encode("utf-8")).hexdigest()
+                            for name, block in reviewed_blocks.items()
                         },
                     }
                 ),
@@ -78,6 +89,17 @@ class ManifestLineEndingTests(unittest.TestCase):
     def test_crlf_source_matches_the_same_manifest(self):
         result = self.check_source(BLOCK.replace("\n", "\r\n"))
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_scoped_amendment_matches_manifest_with_shared_sync_date(self):
+        result = self.check_source(BLOCK, factor_models=FACTOR_MODELS_BLOCK)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_scoped_amendment_still_requires_reviewed_digest(self):
+        result = self.check_source(
+            BLOCK, factor_models=FACTOR_MODELS_BLOCK.replace("Never", "Always")
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("FactorModels: digest differs", result.stderr)
 
     def test_substantive_changes_remain_rejected(self):
         result = self.check_source(BLOCK.replace("Never", "Always"))
