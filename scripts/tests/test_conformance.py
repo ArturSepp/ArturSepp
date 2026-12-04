@@ -81,6 +81,48 @@ class RegistryTests(unittest.TestCase):
             for name in ("pypi_metadata", "github_about"):
                 self.assertEqual(next(x for x in checks if x["check"] == name)["state"], "fail")
 
+    def test_action_pin_check_ignores_permissions_and_detects_mutable_uses(self):
+        registry = c.load_registry()
+        package = registry["packages"][0]
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "pyproject.toml").write_text(
+                "[project]\nname='qis'\nversion='1.0.0'\ndescription='Test'\n",
+                encoding="utf-8",
+            )
+            workflow = root / ".github/workflows/dependabot-merge.yml"
+            workflow.parent.mkdir(parents=True)
+            prefix = "permissions:\n  statuses: read\njobs:\n  check:\n    steps:\n"
+            for ref, expected in (("a" * 40, "pass"), ("main", "fail")):
+                with self.subTest(ref=ref):
+                    workflow.write_text(
+                        prefix + f"      - uses: actions/checkout@{ref}\n",
+                        encoding="utf-8",
+                    )
+                    with mock.patch.object(c, "git", return_value=""), \
+                         mock.patch.object(c, "generated_release_drift", return_value=[]):
+                        checks = c.offline_checks(root, package, registry)
+                    pin = next(item for item in checks if item["check"] == "action_pins")
+                    self.assertEqual(pin["state"], expected, pin["detail"])
+                    self.assertNotIn("mutable action read", pin["detail"])
+
+    def test_release_rendering_preserves_package_safeguards(self):
+        packages = {p["import"]: p for p in c.load_registry()["packages"]}
+        qis = c.render_release_template("release.yml", packages["qis"])
+        self.assertIn("timeout-minutes: 90", qis)
+        self.assertIn("The lockfile changed beyond the root package version", qis)
+        self.assertIn("assert qis.InstrumentPortfolio is InstrumentPortfolio", qis)
+        guard = c.render_release_template("release_guard.py", packages["qis"])
+        self.assertEqual(guard.count("validate_package_configuration("), 3)
+        compile(guard, "<generated qis release guard>", "exec")
+
+        fm = c.render_release_template("release.yml", packages["factormodels"])
+        self.assertIn("uv sync --locked --group test --group lint", fm)
+        fl = c.render_release_template("release.yml", packages["factorlasso"])
+        self.assertIn("check_paper_policy.py --artifacts", fl)
+        op = c.render_release_template("release_guard.py", packages["optimalportfolios"])
+        self.assertIn("if intended > dt.datetime.now().date():", op)
+
     def test_agent_manifest_matches_registry_version_and_repository_set(self):
         registry = c.load_registry()
         manifest = json.loads(c.AGENT_MANIFEST.read_text(encoding="utf-8"))
@@ -167,12 +209,8 @@ class RegistryTests(unittest.TestCase):
         workflow = c.render_release_template("release.yml", package)
         self.assertIn('uv run --no-sync pytest -m "not slow"', workflow)
         numerical = workflow.split("  windows-numerical:\n", 1)[1].split("  publish:\n", 1)[0]
-        self.assertIn("runs-on: windows-latest", numerical)
-        self.assertIn("ref: ${{ needs.validate.outputs.sha }}", numerical)
-        self.assertIn("uv sync --locked --group test", numerical)
-        self.assertIn("uv run --no-sync pytest -m slow -v", numerical)
-        # Slow documentation examples run per case on Linux in ci.yml; serially they exceed the Windows timeout.
-        self.assertIn("--ignore=src/stochvolmodels/tests/test_docs_examples.py", numerical)
+        self.assertIn("uses: ./.github/workflows/windows-numerical.yml", numerical)
+        self.assertIn("revision: ${{ needs.validate.outputs.sha }}", numerical)
         self.assertNotIn("id-token:", numerical)
         self.assertIn("needs: [validate, windows-numerical]\n", workflow)
         self.assertIn("needs: [validate, windows-numerical, publish]\n", workflow)

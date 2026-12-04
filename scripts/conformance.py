@@ -16,6 +16,7 @@ import urllib.request
 from pathlib import Path
 
 import license_policy
+from release_template_variants import render_guard, render_workflow
 from workflow_support import retry_read
 
 REGISTRY = Path(__file__).with_name("public_registry.json")
@@ -129,6 +130,10 @@ def render_release_template(name: str, package: dict) -> str:
     navigation = package.get("release_navigation_check", False)
     if not isinstance(navigation, bool) or (navigation and package["import"] != "factormodels"):
         raise ValueError("The reviewed navigation check belongs to factormodels")
+    if name == "release_guard.py":
+        return render_guard(content, package["import"], timezone)
+    if name != "release.yml":
+        return content
     numerical = profile == "windows-numerical"
     replacements = {
         "PROJECT_NAVIGATION": (
@@ -155,7 +160,8 @@ def render_release_template(name: str, package: dict) -> str:
     command = ""
     if sdk:
         command = "          uv pip install --python {python} --index-url=" + shlex.quote(sdk["index_url"]) + " " + shlex.quote(sdk["requirement"]) + "\n"
-    return content.replace("{{PROJECT_SDK}}", command.format(python=".venv") if command else "").replace("{{WHEEL_SDK}}", command.format(python='"$RUNNER_TEMP/release-wheel-env/bin/python"') if command else "")
+    content = content.replace("{{PROJECT_SDK}}", command.format(python=".venv") if command else "").replace("{{WHEEL_SDK}}", command.format(python='"$RUNNER_TEMP/release-wheel-env/bin/python"') if command else "")
+    return render_workflow(content, package["import"])
 
 
 def generated_release_drift(root: Path, package: dict) -> list[str]:
@@ -254,7 +260,8 @@ def offline_checks(root: Path, package: dict, registry: dict) -> list[dict]:
     workflows = []
     for path in sorted((root / ".github/workflows").glob("*.y*ml")):
         source = path.read_text(encoding="utf-8")
-        for action in re.findall(r"uses:\s*([^\s#]+)", source):
+        for match in re.finditer(r"""(?m)^[ \t]*(?:-[ \t]+)?uses:[ \t]*["']?([^\s#"'\r\n]+)""", source):
+            action = match[1]
             if not action.startswith("./") and not re.fullmatch(r"[^@]+@[0-9a-f]{40}", action):
                 workflows.append(f"{path.name}: mutable action {action}")
     result.append(finding("action_pins", "fail" if workflows else "pass", "; ".join(workflows) or "external actions pinned to full SHA"))

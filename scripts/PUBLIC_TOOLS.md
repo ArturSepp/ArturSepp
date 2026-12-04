@@ -347,8 +347,8 @@ GitHub and Pepy badges supply current counts when the README is viewed. Run
 package metadata.
 
 Trusted Publishing setup is documented by [PyPI](https://docs.pypi.org/trusted-publishers/adding-a-publisher/).
-The publisher action is pinned to [PyPA v1.14.2](https://github.com/pypa/gh-action-pypi-publish/commit/dc37677b2e1c63e2034f94d8a5b11f265b73ba33),
-and artifact download to [actions/download-artifact v8.0.1](https://github.com/actions/download-artifact/commit/3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c).
+The publisher action is pinned to [PyPA v1.14.3](https://github.com/pypa/gh-action-pypi-publish/commit/7245906fb61fa33a13554f9d5fb856fe61758086),
+and artifact download to [actions/download-artifact v8.0.2](https://github.com/actions/download-artifact/commit/9000827ccba6bdab643e8b6fd33ac0654aef8333).
 
 The `factormodels` registry entry enables its scoped `release_navigation_check`.
 The release producer runs `tools/check_navigation_refs.py --require-current-source`
