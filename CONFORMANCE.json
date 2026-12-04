@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-03T05:02:13.882904+00:00",
+  "observed_at": "2026-12-04T05:57:57.956324+00:00",
   "mode": "online",
   "packages": [
     {
@@ -273,7 +273,7 @@
         {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 6.1.2: published"
+          "detail": "main/source 6.2.0: prepared/unpublished; GitHub Release page optional"
         },
         {
           "check": "pypi_metadata",
