@@ -71,6 +71,7 @@
       "directory": "FactorModels",
       "visibility": "public-package",
       "python_environment": "FactorModels312",
+      "artifact_policy": {"paper_agents": true},
       "tasks": {
         "check": {"steps": [{"name": "Ruff", "kind": "module", "module": "ruff", "arguments": ["check", "src/factormodels", "tests", "tools"]}]},
         "test": {"steps": [{"name": "Pytest", "kind": "module", "module": "pytest", "arguments": []}]},
@@ -93,7 +94,10 @@
           "papers/factorlasso_slides_wbs_2026/presentations/slides_roadmap.md",
           "papers/factorlasso_slides_wbs_2026/drafts/2026-09-27-before-figure-programme/presentations/roadmap.md",
           "papers/factorlasso_slides_wbs_2026/drafts/2026-09-27-before-figure-programme/presentations/slides_roadmap.md",
-          "papers/factorlasso_slides_wbs_2026/drafts/2026-09-28-before-rebalance/presentations/slides_roadmap.md"
+          "papers/factorlasso_slides_wbs_2026/drafts/2026-09-28-before-rebalance/presentations/slides_roadmap.md",
+          "papers/execution_portfolio_2026/drafts/20261024_documentation_consolidation/retired_rosaa/2026-09-02_ROADMAP_exact_execution_solve_protocol.md",
+          "papers/execution_portfolio_2026/drafts/20261030_before_workspace_merge/public_main/agents",
+          "papers/execution_portfolio_2026/drafts/20261030_before_workspace_merge/release_worktree/agents"
         ]
       },
       "tasks": {
