@@ -27,12 +27,18 @@ foreach ($package in $publicRegistry.packages) {
         [Text.RegularExpressions.RegexOptions]::Singleline
     )
     if ($matches.Count -ne 1) { throw "$($package.local_dir): expected exactly one shared agent-core block." }
-    $stamp = [regex]::Match($matches[0].Value, 'Last synced (\d{4}-\d{2}-\d{2}), agent core v([^ ]+) -->')
+    $packageName = [regex]::Escape($package.local_dir)
+    $stampPattern = 'Last synced (\d{4}-\d{2}-\d{2}), agent core v([^\s;]+)' +
+        '(?<amendment>; scoped ' + $packageName + ' amendment)? -->'
+    $stamp = [regex]::Match($matches[0].Value, $stampPattern)
     if (-not $stamp.Success) { throw "$($package.local_dir): missing generated block sync stamp." }
     if ($stamp.Groups[2].Value -ne [string]$publicRegistry.agent_core_version) {
         throw "$($package.local_dir): block version $($stamp.Groups[2].Value) differs from registry version $($publicRegistry.agent_core_version)."
     }
-    [void]$syncDates.Add($stamp.Groups[1].Value)
+    # The manifest date records the shared sync. The digest covers later scoped amendments.
+    if (-not $stamp.Groups['amendment'].Success) {
+        [void]$syncDates.Add($stamp.Groups[1].Value)
+    }
     $bytes = [Text.Encoding]::UTF8.GetBytes($matches[0].Value)
     $digests[$package.local_dir] = [Convert]::ToHexString(
         [Security.Cryptography.SHA256]::HashData($bytes)
