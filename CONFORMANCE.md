@@ -1,6 +1,6 @@
 # Public package conformance
 
-Observed: 2026-12-04T07:50:25.059654+00:00 · mode: online
+Observed: 2026-12-05T14:23:07.661037+00:00 · mode: online
 
 GitHub Release pages are optional. Unpublished source versions are preparation states.
 
@@ -12,7 +12,7 @@ GitHub Release pages are optional. Unpublished source versions are preparation s
 | factorlasso | 35 | 0 | 0 | 0 | checked contracts pass |
 | bbg-fetch | 14 | 0 | 0 | 0 | checked contracts pass |
 | stochvolmodels | 24 | 0 | 0 | 0 | checked contracts pass |
-| trendfollowing | 16 | 0 | 0 | 0 | checked contracts pass |
+| trendfollowing | 8 | 3 | 0 | 0 | release_templates: .github/workflows/release.yml; published_tag: 1.0.5: missing or unreadable v1.0.5; published_tag: 2.0.0: missing or unreadable v2.0.0 |
 | privateassets | 12 | 0 | 0 | 0 | checked contracts pass |
 | goal-based-allocation | 16 | 0 | 0 | 0 | checked contracts pass |
 | vanilla-option-pricers | 15 | 0 | 0 | 0 | checked contracts pass |

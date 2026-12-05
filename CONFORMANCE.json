@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-04T07:50:25.059654+00:00",
+  "observed_at": "2026-12-05T14:23:07.661037+00:00",
   "mode": "online",
   "packages": [
     {
@@ -273,7 +273,7 @@
         {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 6.2.0: prepared/unpublished; GitHub Release page optional"
+          "detail": "main/source 6.3.0: prepared/unpublished; GitHub Release page optional"
         },
         {
           "check": "pypi_metadata",
@@ -1077,48 +1077,23 @@
         },
         {
           "check": "release_templates",
-          "state": "pass",
-          "detail": "generated release files match reviewed template content"
+          "state": "fail",
+          "detail": ".github/workflows/release.yml"
         },
         {
           "check": "published_tag",
-          "state": "pass",
-          "detail": "v1.0.5: matches published version"
+          "state": "fail",
+          "detail": "1.0.5: missing or unreadable v1.0.5"
         },
         {
           "check": "published_tag",
-          "state": "pass",
-          "detail": "v1.1.0: matches published version"
-        },
-        {
-          "check": "published_tag",
-          "state": "pass",
-          "detail": "v1.2.0: matches published version"
-        },
-        {
-          "check": "published_tag",
-          "state": "pass",
-          "detail": "v1.3.0: matches published version"
-        },
-        {
-          "check": "published_tag",
-          "state": "pass",
-          "detail": "v1.3.1: matches published version"
-        },
-        {
-          "check": "published_tag",
-          "state": "pass",
-          "detail": "v1.3.1.post1: matches published version"
-        },
-        {
-          "check": "published_tag",
-          "state": "pass",
-          "detail": "v1.4.0: matches published version"
+          "state": "fail",
+          "detail": "2.0.0: missing or unreadable v2.0.0"
         },
         {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 1.4.0: published"
+          "detail": "main/source 2.0.0: published"
         },
         {
           "check": "pypi_metadata",
