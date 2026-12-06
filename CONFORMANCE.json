@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-05T14:23:07.661037+00:00",
+  "observed_at": "2026-12-06T14:26:11.675547+00:00",
   "mode": "online",
   "packages": [
     {
@@ -271,9 +271,24 @@
           "detail": "v6.1.2: matches published version"
         },
         {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v6.3.0: matches published version"
+        },
+        {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v6.3.1: matches published version"
+        },
+        {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v6.3.4: matches published version"
+        },
+        {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 6.3.0: prepared/unpublished; GitHub Release page optional"
+          "detail": "main/source 6.3.4: published"
         },
         {
           "check": "pypi_metadata",
