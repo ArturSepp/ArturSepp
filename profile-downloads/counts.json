@@ -1,60 +1,60 @@
 {
-  "observed_at": "2026-12-06T15:57:57.508679+00:00",
+  "observed_at": "2026-12-07T20:14:26.504690+00:00",
   "packages": {
     "qis": {
       "source": "https://pepy.tech/projects/qis",
-      "month": 22183,
-      "total": 261469
+      "month": 22429,
+      "total": 262840
     },
     "optimalportfolios": {
       "source": "https://pepy.tech/projects/optimalportfolios",
-      "month": 6412,
-      "total": 90434
+      "month": 6221,
+      "total": 90494
     },
     "factorlasso": {
       "source": "https://pepy.tech/projects/factorlasso",
-      "month": 5501,
-      "total": 53598
+      "month": 5340,
+      "total": 53657
     },
     "factormodels": {
       "source": "https://pepy.tech/projects/factormodels",
-      "month": 2946,
-      "total": 4766
+      "month": 2949,
+      "total": 4802
     },
     "stochvolmodels": {
       "source": "https://pepy.tech/projects/stochvolmodels",
-      "month": 2935,
-      "total": 37265
+      "month": 2930,
+      "total": 37300
     },
     "option-chain-analytics": {
       "source": "https://pepy.tech/projects/option-chain-analytics",
-      "month": 2933,
-      "total": 24721
+      "month": 2674,
+      "total": 24774
     },
     "vanilla-option-pricers": {
       "source": "https://pepy.tech/projects/vanilla-option-pricers",
-      "month": 2540,
-      "total": 15773
+      "month": 2501,
+      "total": 15800
     },
     "trendfollowing": {
       "source": "https://pepy.tech/projects/trendfollowing",
-      "month": 4261,
-      "total": 10020
+      "month": 4316,
+      "total": 10122
     },
     "goal-based-allocation": {
       "source": "https://pepy.tech/projects/goal-based-allocation",
-      "month": 589,
-      "total": 4878
+      "month": 584,
+      "total": 4880
     },
     "privateassets": {
       "source": "https://pepy.tech/projects/privateassets",
-      "month": 307,
-      "total": 2718
+      "month": 313,
+      "total": 2729
     },
     "bbg-fetch": {
       "source": "https://pepy.tech/projects/bbg-fetch",
       "month": 1394,
-      "total": 44514
+      "total": 44536
     }
   }
 }
