@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 import yaml
 
@@ -173,7 +173,7 @@ class DependabotPolicyTests(unittest.TestCase):
             store or MemoryStore(),
             apply,
             RUN,
-            lambda action, tag: PIN,
+            lambda action, tag, sha: sha == PIN,
         )
 
     def test_green_exact_head_merges_with_atomic_sha(self):
@@ -290,7 +290,61 @@ class DependabotPolicyTests(unittest.TestCase):
 
     def test_action_sha_must_match_upstream_tag(self):
         with self.assertRaises(merge.ManualReview):
-            merge.verify_diff(FixtureAPI(), pr(), lambda action, tag: "f" * 40)
+            merge.verify_diff(FixtureAPI(), pr(), lambda action, tag, sha: False)
+
+    def test_dependabot_update_with_bare_and_commented_action_pins(self):
+        api = FixtureAPI()
+        path = "contents/.github/workflows/ci.yml?ref="
+        api.sources[path + BASE] = (
+            f"      - uses: astral-sh/setup-uv@{BASE}\n"
+            f"      - uses: astral-sh/setup-uv@{BASE} # v10.4.0\n"
+        )
+        api.sources[path + HEAD] = (
+            f"      - uses: astral-sh/setup-uv@{PIN}\n"
+            f"      - uses: astral-sh/setup-uv@{PIN} # v10.4.2\n"
+        )
+        self.assertEqual(
+            self.run_policy(api, apply=False)["pull_requests"][0]["state"], "ready"
+        )
+
+    def test_bare_pin_requires_upstream_full_release_tag_at_the_new_commit(self):
+        api = Mock()
+        api.request.side_effect = [
+            [
+                {"name": "v10", "commit": {"sha": PIN}},
+                {"name": "v10.4.2", "commit": {"sha": PIN}},
+            ],
+            {"object": {"type": "tag", "sha": "d" * 40}},
+            {"object": {"type": "commit", "sha": PIN}},
+        ]
+        self.assertTrue(merge.action_tag_matches(api, None, PIN))
+        self.assertEqual(
+            api.request.call_args_list,
+            [
+                call("GET", "tags?per_page=100"),
+                call("GET", "git/ref/tags/v10.4.2"),
+                call("GET", "git/tags/" + "d" * 40),
+            ],
+        )
+        api.reset_mock(side_effect=True)
+        api.request.return_value = [{"name": "v10", "commit": {"sha": PIN}}]
+        self.assertFalse(merge.action_tag_matches(api, None, PIN))
+
+    def test_bare_pin_does_not_allow_action_or_workflow_changes(self):
+        before = f"      - uses: astral-sh/setup-uv@{BASE}\n        with:\n          enable-cache: true\n"
+        updated = before.replace(BASE, PIN)
+        lines = updated.splitlines(keepends=True)
+        for after in (
+            updated.replace("astral-sh", "other-owner"),
+            updated.replace(PIN, "v10.4.2"),
+            updated.replace(PIN, f"{PIN} # v10.4.2"),
+            updated.replace("enable-cache: true", "enable-cache: false"),
+            "".join(lines[-1:] + lines[:-1]),
+        ):
+            with self.subTest(after=after), self.assertRaises(merge.ManualReview):
+                merge.verify_workflow(before, after, lambda action, tag, sha: True)
+        with self.assertRaisesRegex(merge.ManualReview, "upstream release tag"):
+            merge.verify_workflow(before, updated, lambda action, tag, sha: False)
 
     def test_pyproject_only_dependency_versions_may_change(self):
         before = '[project]\nname="test"\nversion="1"\ndependencies=["numpy>=2"]\n'
@@ -467,8 +521,6 @@ class DependabotPolicyTests(unittest.TestCase):
                 "encoding": "base64",
                 "content": base64.b64encode(json.dumps(value).encode()).decode(),
             }
-
-        from unittest.mock import Mock
 
         for remote, succeeds in [(intended, True), (initial, False)]:
             api = Mock()

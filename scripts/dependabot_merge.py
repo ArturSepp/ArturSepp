@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import base64
-import difflib
 import hashlib
 import json
 import os
@@ -12,6 +11,7 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
+from functools import cache
 from pathlib import Path
 
 import tomllib
@@ -23,8 +23,12 @@ BRANCH = "automation/dependabot-merge"
 STATE_FILE = "dependabot-merge.json"
 CALLER = ".github/workflows/dependabot-merge.yml"
 ACTION_LINE = re.compile(
-    r"^(\s*(?:-\s+)?uses:\s+)([\w.-]+/[\w.-]+(?:/[\w./-]+)?)@([a-f0-9]{40})(\s+#\s*)(v?[0-9][\w.+-]*)\s*$"
+    r"(?P<prefix>[ \t]*(?:-[ \t]+)?uses:[ \t]+)"
+    r"(?P<action>[\w.-]+/[\w.-]+(?:/[\w./-]+)?)@(?P<sha>[a-f0-9]{40})"
+    r"(?:(?P<comment>[ \t]+#[ \t]*)(?P<tag>v?[0-9][\w.+-]*))?"
+    r"(?P<suffix>[ \t]*(?:\r\n|\n|\r)?)"
 )
+STABLE_ACTION_TAG = re.compile(r"v?[0-9]+\.[0-9]+\.[0-9]+")
 REQUIREMENT = re.compile(r"^\s*([\w.-]+)(\[[^\]]+\])?\s*([^;@]*)(;.*)?$")
 
 
@@ -188,6 +192,51 @@ def public_json(url):
         ) from None
 
 
+def action_tag_matches(api, tag, sha):
+    """Check an explicit tag, or discover a recent full release tag for a bare pin."""
+    if tag is None:
+        tags = api.request("GET", "tags?per_page=100")
+        tag = next(
+            (
+                row["name"]
+                for row in tags
+                if row["commit"]["sha"] == sha
+                and STABLE_ACTION_TAG.fullmatch(row["name"])
+            ),
+            None,
+        )
+        if tag is None:
+            return False
+
+    obj = api.request("GET", "git/ref/tags/" + urllib.parse.quote(tag, safe=""))["object"]
+    for _ in range(3):
+        if obj["type"] != "tag":
+            break
+        obj = api.request("GET", "git/tags/" + obj["sha"])["object"]
+    return obj["type"] == "commit" and obj["sha"] == sha
+
+
+def verify_workflow(before, after, upstream):
+    old_lines, new_lines = before.splitlines(keepends=True), after.splitlines(keepends=True)
+    if len(old_lines) != len(new_lines) or before == after:
+        raise ManualReview("Workflow logic changed")
+    for old_line, new_line in zip(old_lines, new_lines, strict=True):
+        if old_line == new_line:
+            continue
+        old, new = ACTION_LINE.fullmatch(old_line), ACTION_LINE.fullmatch(new_line)
+        if (
+            not old
+            or not new
+            or any(old[key] != new[key] for key in ("prefix", "action", "comment", "suffix"))
+            or old["sha"] == new["sha"]
+        ):
+            raise ManualReview("Only existing action SHA/version pins may change")
+        if any(part in {".", ".."} for part in new["action"].split("/")):
+            raise ManualReview("Invalid upstream action path")
+        if not upstream(new["action"], new["tag"], new["sha"]):
+            raise ManualReview("Action SHA does not match an upstream release tag")
+
+
 def verify_diff(api, pr, upstream, fetch_json=public_json):
     files = list(api.items(f"pulls/{pr['number']}/files"))
     if not files or len(files) > 100:
@@ -213,30 +262,7 @@ def verify_diff(api, pr, upstream, fetch_json=public_json):
             # Read the complete immutable blobs: the PR files API may truncate patches.
             before = read_file(api, path, pr["base"]["sha"]).decode("utf-8")
             after = read_file(api, path, pr["head"]["sha"]).decode("utf-8")
-            diff = list(difflib.ndiff(before.splitlines(), after.splitlines()))
-            removed = [line[2:] for line in diff if line.startswith("- ")]
-            added = [line[2:] for line in diff if line.startswith("+ ")]
-            if not removed or len(removed) != len(added):
-                raise ManualReview("Workflow logic changed")
-            for a, b in zip(removed, added):
-                old, new = ACTION_LINE.fullmatch(a), ACTION_LINE.fullmatch(b)
-                if (
-                    not old
-                    or not new
-                    or old[1] != new[1]
-                    or old[2] != new[2]
-                    or old[4] != new[4]
-                    or old[3] == new[3]
-                ):
-                    raise ManualReview(
-                        "Only existing action SHA/version pins may change"
-                    )
-                if any(part in {".", ".."} for part in new[2].split("/")):
-                    raise ManualReview("Invalid upstream action path")
-                if upstream(new[2], new[5]) != new[3]:
-                    raise ManualReview(
-                        "Action SHA does not match the named upstream release tag"
-                    )
+            verify_workflow(before, after, upstream)
         else:
             raise ManualReview("File outside the dependency-update allowlist: " + path)
 
@@ -494,25 +520,11 @@ def main(argv=None):
                 "Apply requires a trusted default-branch maintenance event"
             )
         store = Store(api, args.repository) if args.apply else None
-        cache = {}
 
-        def upstream(action, tag):
+        @cache
+        def upstream(action, tag, sha):
             repo = "/".join(action.split("/")[:2])
-            key = (repo, tag)
-            if key not in cache:
-                obj = RepoAPI(repo, token).request(
-                    "GET", "git/ref/tags/" + urllib.parse.quote(tag, safe="")
-                )["object"]
-                for _ in range(3):
-                    if obj["type"] == "commit":
-                        break
-                    obj = RepoAPI(repo, token).request("GET", "git/tags/" + obj["sha"])[
-                        "object"
-                    ]
-                if obj["type"] != "commit":
-                    raise ManualReview("Upstream tag does not resolve to a commit")
-                cache[key] = obj["sha"]
-            return cache[key]
+            return action_tag_matches(RepoAPI(repo, token), tag, sha)
 
         run_url = (
             "https://github.com/"
