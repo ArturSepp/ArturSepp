@@ -162,8 +162,10 @@ untested replacement head or automatically approve reviews.
 
 The reviewed policy allows version constraints for existing declared dependencies in
 `pyproject.toml`, PyPI-only updates in `uv.lock` with artifact hashes verified against PyPI,
-and existing upstream action SHA/version pins in workflow files. All version sizes are
-eligible under those gates. New dependency names, source/registry changes, code, workflow
+and existing upstream action SHA/version pins in workflow files. A version comment must
+match the upstream tag. A pin without a comment must match a full stable version tag in
+the upstream repository's 100 most recent tags. All version sizes are eligible under those
+gates. New dependency names, source/registry changes, code, workflow
 logic, and the merge caller itself require manual review. Complete immutable workflow
 blobs are compared, so a truncated PR patch cannot hide another workflow change.
 
