@@ -1,6 +1,6 @@
 # Public package conformance
 
-Observed: 2026-12-07T17:00:32.417231+00:00 · mode: online
+Observed: 2026-12-08T16:44:12.514189+00:00 · mode: online
 
 GitHub Release pages are optional. Unpublished source versions are preparation states.
 
@@ -11,7 +11,7 @@ GitHub Release pages are optional. Unpublished source versions are preparation s
 | optimalportfolios | 51 | 1 | 5 | 0 | release_templates: .github/workflows/release.yml; historical_provenance: 6.21.1: Published settings.yaml differs from all checked repository candidates; provenance unresolved; historical_provenance: 6.21.2: Published settings.yaml differs from all checked repository candidates; provenance unresolved; historical_provenance: 6.21.3: Published settings.yaml differs from all checked repository candidates; provenance unresolved; historical_provenance: 6.21.4: Published settings.yaml differs from all checked repository candidates; provenance unresolved; historical_provenance: 7.1.0: Published settings.yaml differs from all checked repository candidates; provenance unresolved |
 | factorlasso | 34 | 1 | 0 | 0 | release_templates: .github/workflows/release.yml |
 | bbg-fetch | 12 | 2 | 0 | 0 | source_metadata: canonical Documentation URL; release_templates: .github/workflows/release.yml |
-| stochvolmodels | 24 | 0 | 0 | 0 | checked contracts pass |
+| stochvolmodels | 23 | 1 | 0 | 0 | release_templates: .github/workflows/release.yml |
 | trendfollowing | 8 | 3 | 0 | 0 | release_templates: .github/workflows/release.yml; published_tag: 1.0.5: missing or unreadable v1.0.5; published_tag: 2.0.0: missing or unreadable v2.0.0 |
 | privateassets | 11 | 1 | 0 | 0 | release_templates: .github/workflows/release.yml |
 | goal-based-allocation | 15 | 1 | 0 | 0 | release_templates: .github/workflows/release.yml |
