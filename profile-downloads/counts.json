@@ -1,60 +1,60 @@
 {
-  "observed_at": "2026-12-10T23:33:58.967586+00:00",
+  "observed_at": "2026-12-11T23:56:14.388231+00:00",
   "packages": {
     "qis": {
       "source": "https://pepy.tech/projects/qis",
-      "month": 22472,
-      "total": 265864
+      "month": 22020,
+      "total": 266317
     },
     "optimalportfolios": {
       "source": "https://pepy.tech/projects/optimalportfolios",
-      "month": 6801,
-      "total": 91295
+      "month": 6776,
+      "total": 91326
     },
     "factorlasso": {
       "source": "https://pepy.tech/projects/factorlasso",
-      "month": 4873,
-      "total": 53963
+      "month": 4817,
+      "total": 54023
     },
     "factormodels": {
       "source": "https://pepy.tech/projects/factormodels",
       "month": 2595,
-      "total": 4900
+      "total": 4942
     },
     "stochvolmodels": {
       "source": "https://pepy.tech/projects/stochvolmodels",
-      "month": 3202,
-      "total": 37676
+      "month": 3198,
+      "total": 37704
     },
     "option-chain-analytics": {
       "source": "https://pepy.tech/projects/option-chain-analytics",
-      "month": 2764,
-      "total": 25019
+      "month": 2722,
+      "total": 25037
     },
     "vanilla-option-pricers": {
       "source": "https://pepy.tech/projects/vanilla-option-pricers",
-      "month": 2612,
-      "total": 16028
+      "month": 2558,
+      "total": 16056
     },
     "trendfollowing": {
       "source": "https://pepy.tech/projects/trendfollowing",
-      "month": 4297,
-      "total": 10210
+      "month": 4203,
+      "total": 10231
     },
     "goal-based-allocation": {
       "source": "https://pepy.tech/projects/goal-based-allocation",
-      "month": 542,
-      "total": 4892
+      "month": 540,
+      "total": 4896
     },
     "privateassets": {
       "source": "https://pepy.tech/projects/privateassets",
       "month": 317,
-      "total": 2758
+      "total": 2774
     },
     "bbg-fetch": {
       "source": "https://pepy.tech/projects/bbg-fetch",
-      "month": 1329,
-      "total": 44566
+      "month": 1393,
+      "total": 44636
     }
   }
 }
