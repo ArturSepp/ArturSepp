@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-10T20:53:56.488738+00:00",
+  "observed_at": "2026-12-11T21:58:44.630208+00:00",
   "mode": "online",
   "packages": [
     {
@@ -32,8 +32,8 @@
         },
         {
           "check": "release_templates",
-          "state": "pass",
-          "detail": "generated release files match reviewed template content"
+          "state": "fail",
+          "detail": ".github/workflows/release.yml"
         },
         {
           "check": "published_tag",
