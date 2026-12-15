@@ -11,7 +11,38 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import refresh_downloads as downloads
 
 
+DASHBOARD = """
+<link rel="canonical" href="https://pepy.tech/projects/qis"/>
+<dl>
+  <div><dt>downloads, all time</dt>
+    <dd title="269,935 downloads in total on PyPI"><data value="269935">269.94k</data></dd>
+  </div>
+  <div><dt>in the last 30 days</dt>
+    <dd title="22,338 downloads in the last 30 days"><data value="22338">22.3k</data></dd>
+  </div>
+</dl>
+"""
+
+
 class DownloadTests(unittest.TestCase):
+    def test_dashboard_uses_exact_values_and_ignores_unrelated_data(self):
+        html = f'<script>{DASHBOARD}</script>{DASHBOARD}<data value="59170">59.17k</data>'
+        self.assertEqual(downloads.parse_counts(html, "qis"), {"month": 22338, "total": 269935})
+
+    def test_dashboard_rejects_wrong_package_missing_duplicate_and_invalid_counts(self):
+        for html in (
+            DASHBOARD.replace("/qis", "/other"),
+            DASHBOARD[DASHBOARD.index("<dl>"):],
+            DASHBOARD.replace("in the last 30 days", "in the last 7 days"),
+            DASHBOARD.replace('value="22338"', ""),
+            DASHBOARD + DASHBOARD[DASHBOARD.index("<dl>"):],
+            DASHBOARD.replace('value="269935"', 'value="269.94k"'),
+            DASHBOARD.replace('value="269935"', 'value="269934"'),
+            DASHBOARD.replace("269,935", "15,000").replace("269935", "15000"),
+        ):
+            with self.subTest(html=html), self.assertRaises(ValueError):
+                downloads.parse_counts(html, "qis")
+
     def test_visible_summary_handles_markup_and_ignores_script_copies(self):
         summary = "qis has been downloaded <b>231,050</b> times in total on PyPI, including 19,232 in the last 30 days"
         html = f"<script>{summary}</script><p>{summary}</p>"
