@@ -23,8 +23,34 @@ DASHBOARD = """
 </dl>
 """
 
+PARTIAL = DASHBOARD.replace(
+    'in the last 30 days</dt>', 'last 30 days &middot; 29/30 reported</dt>'
+).replace(' title="22,338 downloads in the last 30 days"', '')
+
 
 class DownloadTests(unittest.TestCase):
+    def test_partial_reporting_uses_exact_month_and_preserves_coverage(self):
+        for days in (27, 29, 30):
+            html = PARTIAL.replace("29/30", f"{days}/30")
+            with self.subTest(days=days):
+                self.assertEqual(downloads.parse_counts(html, "qis"), {
+                    "month": 22338, "total": 269935, "month_days_reported": days,
+                })
+
+    def test_partial_reporting_rejects_unrelated_or_invalid_data(self):
+        for html in (
+            PARTIAL.replace("29/30", "31/30"),
+            PARTIAL.replace("29/30", "29/31"),
+            PARTIAL.replace("last 30 days", "last 7 days"),
+            PARTIAL.replace('value="22338"', 'value="22.3k"'),
+            PARTIAL.replace('value="22338"', 'value="300000"'),
+            PARTIAL.replace('value="22338"', 'value="22338"></data><data value="2"'),
+            PARTIAL.replace('29/30 reported</dt>', '29/30 reported</dt></div><div><dt>stars</dt>'),
+            PARTIAL.replace('<dd><data', '<dd title="1 downloads in the last 30 days"><data'),
+        ):
+            with self.subTest(html=html), self.assertRaises(ValueError):
+                downloads.parse_counts(html, "qis")
+
     def test_dashboard_uses_exact_values_and_ignores_unrelated_data(self):
         html = f'<script>{DASHBOARD}</script>{DASHBOARD}<data value="59170">59.17k</data>'
         self.assertEqual(downloads.parse_counts(html, "qis"), {"month": 22338, "total": 269935})

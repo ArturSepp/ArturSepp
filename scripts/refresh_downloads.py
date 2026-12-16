@@ -20,6 +20,7 @@ from build_stats import REPOS
 from workflow_support import retry_read
 
 INTEGER = r"([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)"
+MONTH_LABEL = re.compile(r"(?:in the )?last 30 days(?: · ([0-9]|[12][0-9]|30)/30 reported)?")
 
 
 class PepyDashboard(HTMLParser):
@@ -31,6 +32,9 @@ class PepyDashboard(HTMLParser):
         self.parts = []
         self.hidden = 0
         self.canonical_urls = []
+        self.label_start = None
+        self.month_label = None
+        self.month_days_reported = None
         self.stat = None
         self.counts = {}
 
@@ -41,23 +45,45 @@ class PepyDashboard(HTMLParser):
             attributes = dict(attrs)
             if attributes.get("rel") == "canonical":
                 self.canonical_urls.append(attributes.get("href"))
+        elif tag == "dt":
+            self.label_start = len(self.parts)
+            self.month_label = None
         elif tag == "dd":
-            self.stat = re.fullmatch(
+            # Pepy can omit the tooltip on days with incomplete reporting.
+            # Use the adjacent term, never the order of the dashboard cards.
+            month, self.month_label = self.month_label, None
+            title = dict(attrs).get("title")
+            tooltip = re.fullmatch(
                 rf"{INTEGER} downloads in (total on PyPI|the last 30 days)",
-                dict(attrs).get("title") or "",
+                title or "",
             )
+            self.stat = None
+            if month:
+                if title is not None and (not tooltip or tooltip[2] != "the last 30 days"):
+                    raise ValueError(f"{self.slug}: inconsistent Pepy 30-day label")
+                self.stat = ("month", tooltip[1] if tooltip else None)
+                if month[1] is not None:
+                    self.month_days_reported = int(month[1])
+            elif tooltip:
+                key = "total" if tooltip[2] == "total on PyPI" else "month"
+                self.stat = (key, tooltip[1])
         elif tag == "data" and self.stat:
-            # The displayed text is rounded (e.g. 269.94k). The value and tooltip are exact.
-            number, period = self.stat.groups()
-            key = "total" if period == "total on PyPI" else "month"
-            value = dict(attrs).get("value")
-            if key in self.counts or value != number.replace(",", ""):
+            key, number = self.stat
+            value = dict(attrs).get("value") or ""
+            if (key in self.counts or not re.fullmatch(r"[0-9]+", value)
+                    or (number is not None and value != number.replace(",", ""))):
                 raise ValueError(f"{self.slug}: duplicate or inconsistent Pepy {key} downloads")
             self.counts[key] = int(value)
 
     def handle_endtag(self, tag):
         if tag in {"script", "style"}:
             self.hidden -= 1
+        elif tag == "dt" and self.label_start is not None:
+            label = " ".join("".join(self.parts[self.label_start:]).split())
+            self.month_label = MONTH_LABEL.fullmatch(label)
+            self.label_start = None
+        elif tag in {"div", "dl"}:
+            self.month_label = None
         elif tag == "dd":
             self.stat = None
 
@@ -88,6 +114,8 @@ def parse_counts(html: str, slug: str) -> dict:
         if parser.counts.keys() != {"month", "total"}:
             raise ValueError(f"{slug}: incomplete Pepy download summary")
         counts = {"month": parser.counts["month"], "total": parser.counts["total"]}
+        if parser.month_days_reported is not None:
+            counts["month_days_reported"] = parser.month_days_reported
     else:
         counts = legacy_counts(" ".join(" ".join(parser.parts).split()), slug)
     if counts["month"] > counts["total"]:
