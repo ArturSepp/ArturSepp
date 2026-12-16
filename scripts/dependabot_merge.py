@@ -131,14 +131,47 @@ def project_shape(text):
     return value
 
 
+def parse_lock(text):
+    """Ignore only the order of uv's resolution partitions, retaining exact strings."""
+    lock = tomllib.loads(text)
+    for row in [lock, *lock["package"]]:
+        if "resolution-markers" not in row:
+            continue
+        markers = row["resolution-markers"]
+        if not isinstance(markers, list) or not all(
+            isinstance(marker, str) and marker.strip() for marker in markers
+        ):
+            raise ManualReview("Invalid lock resolution markers")
+        markers.sort()  # A set would hide added or removed duplicates.
+    return lock
+
+
+def package_markers(packages, shared_versions):
+    """Keep marker assignments tied to retained versions, allowing version bumps."""
+    rows = []
+    for package in packages:
+        if "resolution-markers" in package:
+            name, version = package["name"], package.get("version", "")
+            retained = version if (name, version) in shared_versions else ""
+            rows.append((name, retained, package["resolution-markers"]))
+    return sorted(rows)
+
+
 def verify_lock(before, after, public_json):
-    old, new = tomllib.loads(before), tomllib.loads(after)
+    old, new = parse_lock(before), parse_lock(after)
     if {k: v for k, v in old.items() if k != "package"} != {
         k: v for k, v in new.items() if k != "package"
     }:
         raise ManualReview(
             "Lock format, Python policy or top-level lock configuration changed"
         )
+    shared_versions = {(p["name"], p.get("version")) for p in old["package"]} & {
+        (p["name"], p.get("version")) for p in new["package"]
+    }
+    if package_markers(old["package"], shared_versions) != package_markers(
+        new["package"], shared_versions
+    ):
+        raise ManualReview("Package resolution markers changed")
     old_rows = {json.dumps(p, sort_keys=True) for p in old["package"]}
     old_sources = {
         p["name"]: p["source"] for p in old["package"] if "registry" not in p["source"]

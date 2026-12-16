@@ -162,7 +162,10 @@ untested replacement head or automatically approve reviews.
 
 The reviewed policy allows version constraints for existing declared dependencies in
 `pyproject.toml`, PyPI-only updates in `uv.lock` with artifact hashes verified against PyPI,
-and existing upstream action SHA/version pins in workflow files. A version comment must
+and existing upstream action SHA/version pins in workflow files. In `uv.lock`, the order
+of `resolution-markers` at the top level and within each package is immaterial. A change
+to a marker expression, its multiplicity or its package assignment requires review.
+Other lock settings and PyPI artifact checks still apply. A version comment must
 match the upstream tag. A pin without a comment must match a full stable version tag in
 the upstream repository's 100 most recent tags. All version sizes are eligible under those
 gates. New dependency names, source/registry changes, code, workflow
