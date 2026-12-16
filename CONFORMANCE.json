@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-14T22:40:49.360636+00:00",
+  "observed_at": "2026-12-16T01:12:58.776707+00:00",
   "mode": "online",
   "packages": [
     {
@@ -301,9 +301,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -391,9 +391,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -454,6 +454,11 @@
           "check": "published_tag",
           "state": "pass",
           "detail": "v10.0.4: matches published version"
+        },
+        {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v10.1.0: matches published version"
         },
         {
           "check": "published_tag",
@@ -673,7 +678,7 @@
         {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 10.0.4: published"
+          "detail": "main/source 10.1.0: published"
         },
         {
           "check": "pypi_metadata",
@@ -681,9 +686,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -861,9 +866,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -941,9 +946,9 @@
           "detail": "latest published metadata differs; requires next release"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -1066,9 +1071,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -1126,9 +1131,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -1191,9 +1196,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -1276,9 +1281,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -1356,9 +1361,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -1476,9 +1481,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     }
