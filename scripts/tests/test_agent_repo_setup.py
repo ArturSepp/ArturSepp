@@ -81,6 +81,19 @@ Set-Location -LiteralPath {self.quote(cwd)}
         self.assert_success("Invoke-Repo.ps1", arguments="-Task check -DryRun",
                             expected="0 failures")
 
+    def test_sigma_strats_verify_uses_src_layout_and_offline_tests(self):
+        registry = json.loads((GOVERNANCE / "portfolio_registry.json").read_text(encoding="utf-8"))
+        sigma = next(repo for repo in registry["repositories"] if repo["name"] == "SigmaStrats")
+        self.assertEqual(sigma["python_environment"], "SigmaStrats312")
+        self.present["tasks"] = sigma["tasks"]
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                result = self.run_script(shell, "Invoke-Repo.ps1", arguments="-Task verify -DryRun")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("-B -m compileall -q src papers examples tests", result.stdout)
+                self.assertIn("-B -m pytest -q -rs -m 'not local_data' -o ", result.stdout)
+                self.assertIn("0 failures; 0 unsupported phases", result.stdout)
+
     def test_launcher_explicit_checkout_with_missing_siblings(self):
         self.assert_success("Invoke-Repo.ps1", arguments="-Task check -Repo Present -DryRun",
                             expected="0 failures")

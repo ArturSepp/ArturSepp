@@ -18,8 +18,13 @@ From any registered checkout:
 
 Use `-Repo <name>` from elsewhere, `-All` for a sequential portfolio run, and `-DryRun` to inspect
 the exact external-interpreter commands. `verify` runs the registered `check`, `test`, and any
-additional repository verification steps. Unsupported phases are explicit skips; currently only
-SigmaStrats lacks an automated test interface.
+additional repository verification steps. The launcher reports any unsupported phases as skips.
+
+SigmaStrats compiles `src`, `papers`, `examples` and `tests` and runs the offline pytest suite from
+the checkout root. Its module steps set `no_bytecode` to pass `-B` before `-m`. Install the project
+in editable mode with the locked test group in its external environment. The private replay
+requires market data and runs separately with `-m pytest -q -rs -m local_data` after the input
+preparation described in the SigmaStrats QF replication guide.
 
 A single-repository command or commit hook does not require other registered checkouts to
 exist on this machine. Selecting a missing checkout still fails; the portfolio-wide policy

@@ -69,6 +69,7 @@
                   "name": {"type": "string", "minLength": 1},
                   "kind": {"enum": ["module", "script", "code", "powershell_script"]},
                   "module": {"type": "string"},
+                  "no_bytecode": {"type": "boolean", "description": "Pass -B before -m for Python module steps."},
                   "path": {"type": "string"},
                   "code": {"type": "string"},
                   "arguments": {"type": "array", "items": {"type": "string"}}

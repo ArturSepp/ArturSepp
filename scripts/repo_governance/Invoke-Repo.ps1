@@ -93,6 +93,7 @@ foreach ($repository in $selected) {
                 $program = $context.Python
                 switch ($step.kind) {
                     'module' {
+                        if ($step.no_bytecode) { $arguments.Add('-B') }
                         $arguments.Add('-m')
                         $arguments.Add([string]$step.module)
                     }
