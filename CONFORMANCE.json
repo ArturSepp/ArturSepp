@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-17T11:41:28.287791+00:00",
+  "observed_at": "2026-12-18T11:19:44.784815+00:00",
   "mode": "online",
   "packages": [
     {
@@ -391,9 +391,14 @@
           "detail": "v0.6.1: matches published version"
         },
         {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v0.8.0: matches published version"
+        },
+        {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 0.7.0: prepared/unpublished; GitHub Release page optional"
+          "detail": "main/source 0.8.0: published"
         },
         {
           "check": "pypi_metadata",
@@ -469,6 +474,11 @@
           "check": "published_tag",
           "state": "pass",
           "detail": "v10.1.0: matches published version"
+        },
+        {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v10.2.0: matches published version"
         },
         {
           "check": "published_tag",
@@ -688,7 +698,7 @@
         {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 10.1.0: published"
+          "detail": "main/source 10.3.0: prepared/unpublished; GitHub Release page optional"
         },
         {
           "check": "pypi_metadata",
@@ -1078,7 +1088,7 @@
         {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 2.21.0.dev7: prepared/unpublished; GitHub Release page optional"
+          "detail": "main/source 2.21.0.dev14: prepared/unpublished; GitHub Release page optional"
         },
         {
           "check": "pypi_metadata",
