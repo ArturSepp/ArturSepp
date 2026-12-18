@@ -365,6 +365,48 @@ class DependabotPolicyTests(unittest.TestCase):
                 before.replace("numpy>=2", "numpy @ https://example.org/a.whl")
             )
 
+    def test_reordered_resolution_markers_pass_the_merge_gate(self):
+        api = FixtureAPI()
+        api.files = [{"filename": "uv.lock", "status": "modified"}]
+        markers = ["sys_platform == 'win32'", "sys_platform != 'win32'"]
+        path = "contents/uv.lock?ref="
+        for ref, order in [(BASE, markers), (HEAD, markers[::-1])]:
+            line = "resolution-markers=" + json.dumps(order) + "\n"
+            api.sources[path + ref] = (
+                line + '[[package]]\nname="numpy"\nversion="2"\n'
+                'source={registry="https://pypi.org/simple"}\n' + line
+            )
+        fetch = Mock(side_effect=AssertionError("Unchanged package fetched"))
+        result = merge.process(api, REPO, "main", MemoryStore(), False, RUN, None, fetch)
+        self.assertEqual(result["pull_requests"][0]["state"], "ready")
+        fetch.assert_not_called()
+        self.assertFalse([c for c in api.calls if c[0] != "GET"])
+
+    def test_lock_marker_changes_and_other_configuration_still_need_review(self):
+        base = 'version=1\nrequires-python=">=3.11"\n'
+        package = '[[package]]\nname="test"\nversion="1"\nsource={editable="."}\n'
+        markers = 'resolution-markers=["a","b"]\n'
+        for prefix, suffix in [(base, package), (base + package, "")]:
+            for changed in ["", '["a"]', '["b","a","a"]', '["b","c"]',
+                            '["b"," a"]', '["b",1]', '[""]', '"ab"']:
+                replacement = "resolution-markers=" + changed + "\n" if changed else ""
+                with self.subTest(prefix=prefix, changed=changed), self.assertRaises(merge.ManualReview):
+                    merge.verify_lock(prefix + markers + suffix, prefix + replacement + suffix, None)
+        for setting, changed in [('other=["a","b"]\n', 'other=["b","a"]\n'),
+                                 ('revision=1\n', 'revision=2\n'), (base, base.replace("11", "12"))]:
+            with self.assertRaises(merge.ManualReview):
+                merge.verify_lock(setting + markers + package,
+                                  changed + 'resolution-markers=["b","a"]\n' + package, None)
+
+    def test_retained_package_versions_cannot_swap_platforms(self):
+        package = '[[package]]\nname="test"\nversion="{}"\nsource={{editable="."}}\n'
+        before = (package.format(1) + 'resolution-markers=["a"]\n'
+                  + package.format(2) + 'resolution-markers=["b"]\n')
+        swapped = (package.format(1) + 'resolution-markers=["b"]\n'
+                   + package.format(2) + 'resolution-markers=["a"]\n')
+        with self.assertRaises(merge.ManualReview):
+            merge.verify_lock(before, swapped, None)
+
     def test_lock_artifact_registry_yank_and_hash_contracts(self):
         before = 'version=1\n[[package]]\nname="test"\nversion="1"\nsource={registry="https://pypi.org/simple"}\n'
         url = "https://files.pythonhosted.org/test.whl"
@@ -377,6 +419,8 @@ class DependabotPolicyTests(unittest.TestCase):
                 {"url": url, "digests": {"sha256": "abc"}, "size": 1, "yanked": False}
             ]
         }
+        before = 'resolution-markers=["a","b"]\n' + before + 'resolution-markers=["a","b"]\n'
+        after = 'resolution-markers=["b","a"]\n' + after + 'resolution-markers=["b","a"]\n'
         merge.verify_lock(before, after, lambda u: metadata)
         for bad in [
             after.replace("sha256:abc", "sha256:bad"),

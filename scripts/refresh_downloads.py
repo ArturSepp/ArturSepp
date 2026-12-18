@@ -1,6 +1,6 @@
 """Publish public Pepy dashboard totals as daily profile badge snapshots.
 
-Read the visible dashboard summary and retain exact counts in counts.json.
+Read exact counts from Pepy's dashboard and retain them in counts.json.
 Display total downloads rounded to thousands (K), keeping counts below 1,000 exact.
 Fail before writing any output if a source is unavailable or its format changes.
 The workflow publishes only profile-downloads/ on automation/reports; main and
@@ -19,42 +19,108 @@ from urllib.request import Request, urlopen
 from build_stats import REPOS
 from workflow_support import retry_read
 
+INTEGER = r"([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)"
+MONTH_LABEL = re.compile(r"(?:in the )?last 30 days(?: · ([0-9]|[12][0-9]|30)/30 reported)?")
 
-class VisibleText(HTMLParser):
-    def __init__(self):
+
+class PepyDashboard(HTMLParser):
+    """Collect the dashboard's exact values and the older plain-text summary."""
+
+    def __init__(self, slug: str):
         super().__init__()
+        self.slug = slug
         self.parts = []
         self.hidden = 0
+        self.canonical_urls = []
+        self.label_start = None
+        self.month_label = None
+        self.month_days_reported = None
+        self.stat = None
+        self.counts = {}
 
     def handle_starttag(self, tag, attrs):
         if tag in {"script", "style"}:
             self.hidden += 1
+        elif tag == "link":
+            attributes = dict(attrs)
+            if attributes.get("rel") == "canonical":
+                self.canonical_urls.append(attributes.get("href"))
+        elif tag == "dt":
+            self.label_start = len(self.parts)
+            self.month_label = None
+        elif tag == "dd":
+            # Pepy can omit the tooltip on days with incomplete reporting.
+            # Use the adjacent term, never the order of the dashboard cards.
+            month, self.month_label = self.month_label, None
+            title = dict(attrs).get("title")
+            tooltip = re.fullmatch(
+                rf"{INTEGER} downloads in (total on PyPI|the last 30 days)",
+                title or "",
+            )
+            self.stat = None
+            if month:
+                if title is not None and (not tooltip or tooltip[2] != "the last 30 days"):
+                    raise ValueError(f"{self.slug}: inconsistent Pepy 30-day label")
+                self.stat = ("month", tooltip[1] if tooltip else None)
+                if month[1] is not None:
+                    self.month_days_reported = int(month[1])
+            elif tooltip:
+                key = "total" if tooltip[2] == "total on PyPI" else "month"
+                self.stat = (key, tooltip[1])
+        elif tag == "data" and self.stat:
+            key, number = self.stat
+            value = dict(attrs).get("value") or ""
+            if (key in self.counts or not re.fullmatch(r"[0-9]+", value)
+                    or (number is not None and value != number.replace(",", ""))):
+                raise ValueError(f"{self.slug}: duplicate or inconsistent Pepy {key} downloads")
+            self.counts[key] = int(value)
 
     def handle_endtag(self, tag):
         if tag in {"script", "style"}:
             self.hidden -= 1
+        elif tag == "dt" and self.label_start is not None:
+            label = " ".join("".join(self.parts[self.label_start:]).split())
+            self.month_label = MONTH_LABEL.fullmatch(label)
+            self.label_start = None
+        elif tag in {"div", "dl"}:
+            self.month_label = None
+        elif tag == "dd":
+            self.stat = None
 
     def handle_data(self, data):
         if not self.hidden:
             self.parts.append(data)
 
 
-def parse_counts(html: str, slug: str) -> dict:
-    parser = VisibleText()
-    parser.feed(html)
-    text = " ".join(" ".join(parser.parts).split())
-    integer = r"(\d{1,3}(?:,\d{3})+|\d+)"
+def legacy_counts(text: str, slug: str) -> dict:
     matches = re.findall(
-        rf"(?<![\w-]){re.escape(slug)}\s+has been downloaded\s+{integer}"
-        rf"\s+times in total on PyPI\s*,?\s*including\s+{integer}"
+        rf"(?<![\w-]){re.escape(slug)}\s+has been downloaded\s+{INTEGER}"
+        rf"\s+times in total on PyPI\s*,?\s*including\s+{INTEGER}"
         r"\s+in the last 30 days", text, flags=re.IGNORECASE,
     )
     if len(matches) != 1:
         raise ValueError(f"{slug}: expected one Pepy download summary, found {len(matches)}")
     total, month = (int(value.replace(",", "")) for value in matches[0])
-    if month > total:
-        raise ValueError(f"{slug}: last-30-days downloads exceed total downloads")
     return {"month": month, "total": total}
+
+
+def parse_counts(html: str, slug: str) -> dict:
+    parser = PepyDashboard(slug)
+    parser.feed(html)
+    parser.close()
+    if parser.counts:
+        if parser.canonical_urls != [f"https://pepy.tech/projects/{slug}"]:
+            raise ValueError(f"{slug}: expected the requested Pepy project")
+        if parser.counts.keys() != {"month", "total"}:
+            raise ValueError(f"{slug}: incomplete Pepy download summary")
+        counts = {"month": parser.counts["month"], "total": parser.counts["total"]}
+        if parser.month_days_reported is not None:
+            counts["month_days_reported"] = parser.month_days_reported
+    else:
+        counts = legacy_counts(" ".join(" ".join(parser.parts).split()), slug)
+    if counts["month"] > counts["total"]:
+        raise ValueError(f"{slug}: last-30-days downloads exceed total downloads")
+    return counts
 
 
 def fetch_counts(slug: str) -> dict:
