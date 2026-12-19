@@ -78,10 +78,30 @@ class FixtureAPI:
         self.move_head = False
         self.pr_reads = 0
         self.merge_error = None
+        self.merge_lands = False
         self.sources = {}
+        self.refs = {pr()["head"]["ref"]: HEAD}
+        self.delete_error = None
+        self.deleted_elsewhere_first = False
 
     def request(self, method, path, data=None, **kwargs):
         self.calls.append((method, path, copy.deepcopy(data)))
+        if method == "GET" and path.startswith("git/ref/heads/"):
+            branch = path[len("git/ref/heads/"):]
+            if branch not in self.refs:
+                raise GitHubError("GitHub GET git/ref: HTTP 404", status=404)
+            return {
+                "ref": "refs/heads/" + branch,
+                "object": {"type": "commit", "sha": self.refs[branch]},
+            }
+        if method == "DELETE" and path.startswith("git/refs/heads/"):
+            branch = path[len("git/refs/heads/"):]
+            if self.deleted_elsewhere_first:
+                self.refs.pop(branch, None)
+            if self.delete_error:
+                raise self.delete_error
+            del self.refs[branch]
+            return None
         if method == "GET" and path == "actions/workflows/required.yml":
             return {
                 "id": 1,
@@ -119,6 +139,8 @@ class FixtureAPI:
                 "content": base64.b64encode(text.encode()).decode(),
             }
         if method == "PUT" and path == "pulls/17/merge":
+            if self.merge_lands:
+                self.pr.update(state="closed", merged=True)
             if self.merge_error:
                 raise self.merge_error
             return {"merged": True, "sha": "e" * 40}
@@ -264,6 +286,87 @@ class DependabotPolicyTests(unittest.TestCase):
         self.assertEqual(result["pull_requests"][0]["state"], "unverified")
         self.assertTrue(result["infrastructure_errors"])
         self.assertFalse(api.comments)
+
+    def test_merged_head_branch_is_deleted_at_the_merged_head(self):
+        api = FixtureAPI()
+        row = self.run_policy(api)["pull_requests"][0]
+        self.assertEqual((row["state"], row["head_branch"]), ("merged", "deleted"))
+        self.assertFalse(api.refs)
+        deletes = [c for c in api.calls if c[0] == "DELETE"]
+        self.assertEqual(
+            deletes, [("DELETE", "git/refs/heads/dependabot/github_actions/group", None)]
+        )
+        merge_call = next(i for i, c in enumerate(api.calls) if c[1] == "pulls/17/merge")
+        self.assertLess(merge_call, api.calls.index(deletes[0]))
+
+    def test_moved_or_absent_head_branch_is_not_deleted(self):
+        for refs, expected in [({"dependabot/github_actions/group": "d" * 40}, "kept_moved"),
+                               ({}, "absent")]:
+            with self.subTest(expected=expected):
+                api = FixtureAPI()
+                api.refs = refs
+                row = self.run_policy(api)["pull_requests"][0]
+                self.assertEqual((row["state"], row["head_branch"]), ("merged", expected))
+                self.assertFalse([c for c in api.calls if c[0] == "DELETE"])
+
+    def test_dependabot_deleting_first_counts_as_absent(self):
+        api = FixtureAPI()
+        api.deleted_elsewhere_first = True
+        api.delete_error = GitHubError("Reference does not exist", status=422)
+        row = self.run_policy(api)["pull_requests"][0]
+        self.assertEqual((row["state"], row["head_branch"]), ("merged", "absent"))
+
+    def test_branch_deletion_failure_is_reported_without_failing_or_notifying(self):
+        for error in [GitHubError("forbidden", status=403), GitHubError("transport")]:
+            with self.subTest(status=error.status):
+                api = FixtureAPI()
+                api.delete_error = error
+                result = self.run_policy(api)
+                row = result["pull_requests"][0]
+                self.assertEqual(
+                    (row["state"], row["head_branch"]), ("merged", "delete_failed")
+                )
+                self.assertIn(str(error), row["head_branch_error"])
+                self.assertFalse(result["infrastructure_errors"])
+                self.assertFalse(api.comments)
+                self.assertTrue(api.refs)
+
+    def test_reconciled_merge_also_deletes_the_head_branch(self):
+        api = FixtureAPI()
+        api.merge_lands = True
+        api.merge_error = GitHubError("lost acknowledgment", status=502)
+        row = self.run_policy(api)["pull_requests"][0]
+        self.assertEqual(
+            (row["state"], row["head_branch"]), ("merged_reconciled", "deleted")
+        )
+        self.assertFalse(api.refs)
+
+    def test_state_non_dependabot_and_fork_branches_are_never_deleted(self):
+        for ref, owner in [(merge.BRANCH, REPO), ("main", REPO),
+                           ("dependabot/uv/group", "other/repo")]:
+            with self.subTest(ref=ref, owner=owner):
+                api, value = FixtureAPI(), pr()
+                value["head"].update(ref=ref, repo={"full_name": owner})
+                self.assertEqual(
+                    merge.delete_head_branch(api, REPO, value),
+                    {"head_branch": "kept_policy"},
+                )
+                self.assertFalse(api.calls)
+
+    def test_no_content_response_returns_none_but_empty_json_still_fails(self):
+        api = merge.RepoAPI(REPO, "fixture-token")
+        for status, expected in [(204, None), (200, GitHubError)]:
+            with self.subTest(status=status), patch(
+                "documentation_monitor_actions.urllib.request.build_opener"
+            ) as build:
+                response = Mock(status=status)
+                response.read.return_value = b""
+                build.return_value.open.return_value.__enter__.return_value = response
+                if expected is None:
+                    self.assertIsNone(api.request("DELETE", "git/refs/heads/x"))
+                else:
+                    with self.assertRaises(GitHubError):
+                        api.request("DELETE", "git/refs/heads/x")
 
     def test_dry_run_never_mutates(self):
         api = FixtureAPI()

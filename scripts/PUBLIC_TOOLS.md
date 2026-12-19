@@ -160,6 +160,15 @@ GitHub still enforces branch protection, required reviews, conflicts and branch 
 A branch that needs updating stays for maintainer attention; the token does not create an
 untested replacement head or automatically approve reviews.
 
+After a verified merge, including one reconciled after a lost acknowledgement, the job
+deletes the PR's `dependabot/` head branch, because GitHub's automatic head-branch deletion
+does not follow merges made with `GITHUB_TOKEN`. It deletes only a same-repository branch
+that still points at the merged head, and never the `automation/dependabot-merge` state
+branch. A branch that moved is kept, and one Dependabot already removed counts as absent.
+A failed deletion is recorded in the run summary and report as `delete_failed`; it does not
+fail the run or comment on the PR. The callers' existing `contents: write` permission covers
+the deletion.
+
 The reviewed policy allows version constraints for existing declared dependencies in
 `pyproject.toml`, PyPI-only updates in `uv.lock` with artifact hashes verified against PyPI,
 and existing upstream action SHA/version pins in workflow files. In `uv.lock`, the order
