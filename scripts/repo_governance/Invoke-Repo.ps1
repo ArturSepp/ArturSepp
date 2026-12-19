@@ -60,11 +60,18 @@ $originalLocation = (Get-Location).Path
 foreach ($repository in $selected) {
     $root = (Resolve-Path -LiteralPath (Join-Path $repositoriesRootPath $repository.directory)).Path
     if ($active -and $active.Name -eq $repository.name) { $root = $active.RepositoryRoot }
+    $originalPythonPath = $env:PYTHONPATH
     Write-Output "=== $($repository.name): $Task ==="
     try {
         $context = & (Join-Path $PSScriptRoot 'Enter-AgentRepo.ps1') -RepoPath $root `
             -RegistryPath $registryFile -RepositoriesRoot $repositoriesRootPath -PassThru
         Set-Location -LiteralPath $root
+        if ($repository.use_src_on_pythonpath -and $Task -in @('check', 'test', 'verify')) {
+            $source = Join-Path $root 'src'
+            $env:PYTHONPATH = if ($originalPythonPath) {
+                $source + [IO.Path]::PathSeparator + $originalPythonPath
+            } else { $source }
+        }
         if ($Task -in @('preflight', 'docs', 'ci', 'doctor')) {
             $command = Join-Path $PSScriptRoot 'Invoke-CommitCheck.ps1'
             if ($DryRun) {
@@ -127,6 +134,7 @@ foreach ($repository in $selected) {
         $failures.Add("$($repository.name): $($_.Exception.Message)")
         Write-Error -ErrorAction Continue $failures[$failures.Count - 1]
     } finally {
+        if ($repository.use_src_on_pythonpath) { $env:PYTHONPATH = $originalPythonPath }
         Set-Location -LiteralPath $originalLocation
     }
 }

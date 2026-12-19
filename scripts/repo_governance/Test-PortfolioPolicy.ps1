@@ -12,6 +12,17 @@ if (-not $RepositoriesRoot) { $RepositoriesRoot = Join-Path $registryDirectory $
 $root = (Resolve-Path -LiteralPath $RepositoriesRoot).Path
 $violations = [System.Collections.Generic.List[string]]::new()
 
+function Test-EnvironmentReusePolicy {
+    param([string]$Instructions, [string]$Template, [string]$Directory, [string]$EnvironmentName)
+    $expected = $Template.Replace('{{repository}}', $Directory).Replace('{{environment}}', $EnvironmentName)
+    $pattern = '(?ms)^<!-- BEGIN ENVIRONMENT REUSE -->$.*?^<!-- END ENVIRONMENT REUSE -->$'
+    $normal = $Instructions.Replace("`r`n", "`n")
+    $blocks = [regex]::Matches($normal, $pattern)
+    return ($blocks.Count -eq 1 -and $blocks[0].Value -ceq $expected.Replace("`r`n", "`n").Trim())
+}
+
+$reuseTemplate = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'environment_reuse.md'))
+
 function Test-RelativePathExcluded {
     param(
         [Parameter(Mandatory)]
@@ -71,6 +82,9 @@ foreach ($repository in $registry.repositories) {
         $violations.Add("$($repository.name): AGENTS.md is missing")
     } else {
         $agents = Get-Content -LiteralPath $agentsPath -Raw
+        if (!(Test-EnvironmentReusePolicy $agents $reuseTemplate $repository.directory $repository.python_environment)) {
+            $violations.Add("$($repository.name): AGENTS.md environment reuse policy is missing or differs from environment_reuse.md")
+        }
         if ($agents -notmatch [regex]::Escape('agents/ROADMAP_<feature>.md')) {
             $violations.Add("$($repository.name): AGENTS.md lacks the agent-artifact rule")
         }

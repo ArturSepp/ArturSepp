@@ -143,7 +143,8 @@
       "name": "Rosaa",
       "directory": "Rosaa",
       "visibility": "private-package",
-      "python_environment": "Rosaa082312",
+      "python_environment": "Rosaa312",
+      "use_src_on_pythonpath": true,
       "artifact_policy": {
         "roadmap_exclusions": [
           "outputs",

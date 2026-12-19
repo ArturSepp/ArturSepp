@@ -52,8 +52,10 @@ $ErrorActionPreference = 'Stop'
 # Model Git's two read-only responses without creating disposable Git metadata.
 function global:git {{
     $global:LASTEXITCODE = 0
-    if ($args -contains '--git-common-dir') {{ {self.quote(self.repo / '.git')}; return }}
-    if ($args -contains '--show-toplevel') {{ {self.quote(cwd)}; return }}
+    $checkout = $args[1]
+    $durable = if ($checkout -eq {self.quote(self.worktree)}) {{ {self.quote(self.repo)} }} else {{ $checkout }}
+    if ($args -contains '--git-common-dir') {{ Join-Path $durable '.git'; return }}
+    if ($args -contains '--show-toplevel') {{ $checkout; return }}
     throw 'Unexpected Git query in setup regression'
 }}
 Set-Location -LiteralPath {self.quote(cwd)}
@@ -93,6 +95,34 @@ Set-Location -LiteralPath {self.quote(cwd)}
                 self.assertIn("-B -m compileall -q src papers examples tests", result.stdout)
                 self.assertIn("-B -m pytest -q -rs -m 'not local_data' -o ", result.stdout)
                 self.assertIn("0 failures; 0 unsupported phases", result.stdout)
+
+    def test_registered_source_is_scoped_to_one_repository(self):
+        registry = json.loads((GOVERNANCE / "portfolio_registry.json").read_text(encoding="utf-8"))
+        rosaa = next(repo for repo in registry["repositories"] if repo["name"] == "Rosaa")
+        self.assertEqual(rosaa["python_environment"], "Rosaa312")
+        self.assertTrue(rosaa["use_src_on_pythonpath"])
+        observed = self.root / "observed.txt"
+        second = self.repositories / "Other"
+        second.mkdir()
+        self.present["tasks"]["check"]["steps"] = [
+            {"name": "Record path", "kind": "powershell_script", "path": "probe.ps1"}
+        ]
+        for root in (self.repo, second):
+            (root / "probe.ps1").write_text(
+                f"[IO.File]::AppendAllText({self.quote(observed)}, "
+                "([string]$env:PYTHONPATH + [Environment]::NewLine))\n"
+                "$global:LASTEXITCODE = 0\n", encoding="utf-8")
+        self.entries = [dict(self.present, use_src_on_pythonpath=True),
+                        dict(self.present, name="Other", directory="Other")]
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                observed.write_text("", encoding="utf-8")
+                result = self.run_script(shell, "Invoke-Repo.ps1", arguments="-Task check -All")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                first, later = observed.read_text(encoding="utf-8").splitlines()
+                expected = str(self.repo / "src")
+                self.assertEqual(first, expected + (os.pathsep + later if later else ""))
+                self.assertNotIn(expected, later.split(os.pathsep))
 
     def test_launcher_explicit_checkout_with_missing_siblings(self):
         self.assert_success("Invoke-Repo.ps1", arguments="-Task check -Repo Present -DryRun",
