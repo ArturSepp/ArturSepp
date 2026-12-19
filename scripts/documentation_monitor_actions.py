@@ -91,7 +91,11 @@ class GitHub:
                 with urllib.request.build_opener(NoRedirect()).open(
                     request, timeout=30
                 ) as response:
-                    return json.loads(response.read())
+                    body = response.read()
+                    # 204 No Content (for example a deleted ref) acknowledges without JSON.
+                    if getattr(response, "status", None) == 204 and not body:
+                        return None
+                    return json.loads(body)
             except urllib.error.HTTPError as error:
                 header = (error.headers or {}).get("Retry-After")
                 try:

@@ -448,6 +448,57 @@ def notify(api, store, pr, kind, details, run_url):
     return "notified"
 
 
+def head_ref_sha(api, branch):
+    """Return the commit a head branch names, or None once the branch is gone."""
+    try:
+        ref = api.request(
+            "GET", "git/ref/heads/" + urllib.parse.quote(branch, safe="/")
+        )
+    except GitHubError as error:
+        if error.status == 404:
+            return None
+        raise
+    if ref["ref"] != "refs/heads/" + branch or ref["object"]["type"] != "commit":
+        raise ValueError("Unexpected head reference for " + branch)
+    return ref["object"]["sha"]
+
+
+def delete_head_branch(api, repository, pr):
+    """Delete a merged Dependabot head branch while it still names the merged head.
+
+    Merges made with the workflow token do not trigger GitHub's automatic
+    head-branch deletion, and Dependabot's own cleanup is intermittent, so the
+    branch could otherwise outlive the merged PR. Failures are reported, never
+    raised: a leftover branch must not fail the merge run or notify.
+    """
+    branch = pr["head"]["ref"]
+    if (
+        branch == BRANCH
+        or not branch.startswith("dependabot/")
+        or (pr["head"].get("repo") or {}).get("full_name", "").lower()
+        != repository.lower()
+    ):
+        return {"head_branch": "kept_policy"}
+    try:
+        current = head_ref_sha(api, branch)
+        if current is None:
+            return {"head_branch": "absent"}
+        if current != pr["head"]["sha"]:
+            return {"head_branch": "kept_moved"}
+        try:
+            api.request(
+                "DELETE", "git/refs/heads/" + urllib.parse.quote(branch, safe="/")
+            )
+        except GitHubError:
+            # Dependabot may delete its own branch first; only absence is success.
+            if head_ref_sha(api, branch) is None:
+                return {"head_branch": "absent"}
+            raise
+        return {"head_branch": "deleted"}
+    except (GitHubError, ValueError, KeyError, TypeError) as error:
+        return {"head_branch": "delete_failed", "head_branch_error": str(error)}
+
+
 def process(
     api,
     repository,
@@ -494,6 +545,7 @@ def process(
                     current = api.request("GET", f"pulls/{pr['number']}")
                     if current.get("merged"):
                         row["state"] = "merged_reconciled"
+                        row.update(delete_head_branch(api, repository, current))
                     elif current["head"]["sha"] != pr["head"]["sha"]:
                         row["state"] = "changed_during_merge"
                     elif error.retryable:
@@ -503,6 +555,8 @@ def process(
                         row["notification"] = notify(
                             api, store, pr, "merge_failed", row["details"], run_url
                         )
+                else:
+                    row.update(delete_head_branch(api, repository, pr))
             elif status in {"failed", "blocked"} and apply:
                 row["notification"] = notify(api, store, pr, status, details, run_url)
         except (GitHubError, RuntimeError, ValueError, KeyError, TypeError) as error:
@@ -579,7 +633,9 @@ def main(argv=None):
         summary = (
             "## Dependabot merge monitor\n\n"
             + "\n".join(
-                f"- {p['url']}: **{p['state']}**" for p in report["pull_requests"]
+                f"- {p['url']}: **{p['state']}**"
+                + (f" (head branch: {p['head_branch']})" if "head_branch" in p else "")
+                for p in report["pull_requests"]
             )
             + (
                 "\nNo open eligible Dependabot PRs.\n"
