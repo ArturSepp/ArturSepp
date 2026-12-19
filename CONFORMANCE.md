@@ -1,6 +1,6 @@
 # Public package conformance
 
-Observed: 2026-12-18T11:19:44.784815+00:00 · mode: online
+Observed: 2026-12-19T10:47:06.090498+00:00 · mode: online
 
 GitHub Release pages are optional. Unpublished source versions are preparation states.
 
@@ -9,7 +9,7 @@ GitHub Release pages are optional. Unpublished source versions are preparation s
 | qis | 59 | 1 | 2 | 0 | release_templates: .github/workflows/release.yml; historical_provenance: 5.15.0: Multiple matching packaged-source commits; release commit not uniquely established; historical_provenance: 5.18.0: Multiple matching packaged-source commits; release commit not uniquely established |
 | factormodels | 17 | 1 | 0 | 0 | release_templates: .github/workflows/release.yml |
 | optimalportfolios | 53 | 1 | 5 | 0 | release_templates: .github/workflows/release.yml; historical_provenance: 6.21.1: Published settings.yaml differs from all checked repository candidates; provenance unresolved; historical_provenance: 6.21.2: Published settings.yaml differs from all checked repository candidates; provenance unresolved; historical_provenance: 6.21.3: Published settings.yaml differs from all checked repository candidates; provenance unresolved; historical_provenance: 6.21.4: Published settings.yaml differs from all checked repository candidates; provenance unresolved; historical_provenance: 7.1.0: Published settings.yaml differs from all checked repository candidates; provenance unresolved |
-| factorlasso | 35 | 1 | 0 | 0 | release_templates: .github/workflows/release.yml |
+| factorlasso | 36 | 3 | 0 | 0 | source_metadata: canonical Documentation URL; release_templates: .github/workflows/release.yml; pypi_metadata: latest published metadata differs; requires next release |
 | bbg-fetch | 12 | 3 | 0 | 0 | source_metadata: canonical Documentation URL; release_templates: .github/workflows/release.yml; pypi_metadata: latest published metadata differs; requires next release |
 | stochvolmodels | 23 | 1 | 0 | 0 | release_templates: .github/workflows/release.yml |
 | trendfollowing | 8 | 3 | 0 | 0 | release_templates: .github/workflows/release.yml; published_tag: 1.0.5: missing or unreadable v1.0.5; published_tag: 2.0.0: missing or unreadable v2.0.0 |
