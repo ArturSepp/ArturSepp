@@ -54,6 +54,57 @@ Build LaTeX through `Build-AgentLatex.ps1 -MainTex <path>`. Auxiliary files and 
 stay on C:. `-Publish` copies the final PDF beside the source and refuses to overwrite it;
 `-ForcePublish` is the explicit overwrite operation.
 
+## External Python inventory
+
+The portfolio policy runs [check_python_layout.py](check_python_layout.py) once per
+governance check. It reads the registry's external environment root with the ArturSepp
+interpreter in isolated mode. The scanner never launches the interpreters it finds, imports
+their packages, follows links or removes files. An incomplete scan fails verification.
+
+The check reports nested environments, unregistered top-level environments, leftover
+`*Check312` folders, duplicate distribution names within an installation, and unexpected
+package directories such as old test installations. It looks for `pyvenv.cfg` and Windows
+Python launchers, then groups `.dist-info`, `.egg-info` and `.egg-link` records by their
+immediate parent. Package names are normalized across case, hyphens, dots and underscores.
+The same dependency in different project environments is normal. Metadata shipped within
+pip, setuptools and py is recognized at their specific vendor paths. Unpacked files with
+no installation metadata are outside the scope of this check.
+
+Finish temporary qualification runs before verifying the portfolio. For a finding, inspect
+the path, its launchers, current use and historical replay requirements. The reported
+overlap counts identical metadata names in that project's primary installation. Matching
+names alone cannot establish that an installation can be deleted or how many disk blocks
+are shared.
+
+### Retained local installations
+
+Keep reviewed machine-specific exceptions in the ignored ArturSepp file
+`agents/python_layout_exceptions.json`. If the file is absent, the checker permits only
+registered environments and normal package locations. Each JSON array entry needs an
+exact, slash-separated path relative to the external root and a reason. A top-level
+environment can be recorded like this.
+
+```json
+[
+  {"path": "ExamplePapers312", "reason": "Pinned interpreter for the historical paper replay"}
+]
+```
+
+For a retained package directory below an approved environment, also supply the
+`metadata_sha256` printed in its finding. Review the individual packages and the
+reproduction instructions before recording the digest. It covers sorted, case-folded
+direct metadata names, including versions, joined by LF without a final newline.
+It does not attest to the contents of the installed files. A changed marker set,
+an adjacent copy or an environment nested in the retained directory is still reported.
+An exception never authorizes a wildcard, a temporary check environment or a subtree.
+Retained paths are optional on other machines.
+
+Run the inventory alone from the ArturSepp checkout with the registered interpreter.
+
+```powershell
+& 'C:\Python\ArturSepp312\Scripts\python.exe' -I -B -S scripts/repo_governance/check_python_layout.py --registry scripts/repo_governance/portfolio_registry.json --exceptions agents/python_layout_exceptions.json
+```
+
 ## Local verification and private CI
 
 Each root `AGENTS.md` carries the [private CI policy](private_ci.md) and the

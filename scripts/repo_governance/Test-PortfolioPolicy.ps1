@@ -188,6 +188,28 @@ foreach ($repository in $registry.repositories) {
 & (Join-Path $PSScriptRoot 'Update-AgentCoreManifest.ps1') -RepositoriesRoot $root
 if ($LASTEXITCODE -ne 0) { $violations.Add('public agent-core manifest differs from repository contents') }
 
+# Audit the whole external tree once, including directories outside the registry.
+# Use only the control interpreter, with site hooks and bytecode writes disabled.
+# The registry being audited may be a test fixture. Always bootstrap from the
+# governance checkout's own registry, never an executable supplied by the fixture.
+$hostRegistry = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'portfolio_registry.json') -Raw | ConvertFrom-Json
+$control = $hostRegistry.repositories | Where-Object name -eq 'ArturSepp'
+if ($null -eq $control) {
+    $violations.Add('ArturSepp governance interpreter is not registered')
+} else {
+    $controlDir = Join-Path $hostRegistry.external_environment_root $control.python_environment
+    $controlPython = Join-Path $controlDir 'Scripts\python.exe'
+    $exceptions = Join-Path (Join-Path $root $control.directory) 'agents\python_layout_exceptions.json'
+    if ([IO.Path]::GetFullPath($controlPython) -match '(?i)[\\/]OneDrive(?: - [^\\/]+)?[\\/]') {
+        $violations.Add('refusing a governance interpreter under OneDrive')
+    } elseif (Test-Path -LiteralPath $controlPython -PathType Leaf) {
+        & $controlPython -I -B -S (Join-Path $PSScriptRoot 'check_python_layout.py') --registry $registryFile --exceptions $exceptions
+        if ($LASTEXITCODE -ne 0) { $violations.Add('external Python inventory failed, review the paths reported above') }
+    } else {
+        $violations.Add("cannot inspect the external Python root without $controlPython")
+    }
+}
+
 if ($violations.Count -gt 0) {
     Write-Error ("Portfolio policy violations:`n - " + ($violations -join "`n - "))
     exit 1
