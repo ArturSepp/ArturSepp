@@ -4,7 +4,7 @@
 
 Focused on systematic strategies, portfolio optimisation, stochastic volatility modelling, and robust statistical methods. Currently Global Head of Quantitative Analytics at [LGT Private Banking](https://www.lgt.com/). Co-originator of the Robust Optimisation of Strategic and Active Asset Allocation (ROSAA) framework and the Karasinski-Sepp log-normal beta stochastic volatility model. Advisory Board member of [The Journal of Portfolio Management](https://www.pm-research.com/content/iijpormgmt) and Associate Editor of the [Journal of Computational Finance](https://www.risk.net/static/journal-of-computational-finance-editorial-board).
 
-For publications, speaking, and full background → [artursepp.com](https://artursepp.com)
+**[Research publications](https://artursepp.github.io/ArturSepp/publications/)** · [GitHub reference page](docs/publications.md) · [BibTeX](publications.bib) · [Website and speaking](https://artursepp.com)
 
 [![Website](https://img.shields.io/badge/Website-artursepp.com-blue)](https://artursepp.com)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-artursepp-0077B5?logo=linkedin)](https://www.linkedin.com/in/artursepp/)
@@ -117,7 +117,7 @@ pip install optimalportfolios
 - Performance attribution
 
 #### [factorlasso](https://github.com/ArturSepp/factorlasso) (`factorlasso`)
-Sparse factor model estimation with sign-constrained LASSO, prior-centred regularisation, hierarchical clustering group LASSO (HCGL) and factor-clustering group LASSO (FCGL), with integrated factor covariance assembly. Companion code to [Sepp, Ossa & Kastenholz (2026)](https://eprints.pm-research.com/17511/143431/index.html) and [Sepp, Hansen & Kastenholz (2026)](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6785958).
+Sparse factor model estimation with sign-constrained LASSO, prior-centred regularisation, hierarchical clustering group LASSO (HCGL) and factor-clustering group LASSO (FCGL), with integrated factor covariance assembly. Companion code to [Sepp, Ossa & Kastenholz (2026)](https://eprints.pm-research.com/17511/143431/index.html) and [Sepp, Hansen & Kastenholz (2027, forthcoming)](docs/publications.md#sepphansenkastenholz2027).
 
 ```bash
 pip install factorlasso

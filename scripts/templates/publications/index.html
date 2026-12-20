@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Research publications and BibTeX · Artur Sepp</title>
+  <meta name="description" content="Search Artur Sepp’s published articles, forthcoming research and working papers in quantitative finance. Find DOIs, read papers and download BibTeX citations.">
+  <meta name="author" content="Artur Sepp">
+  <link rel="canonical" href="$url">
+  <link rel="alternate" type="application/x-bibtex" href="publications.bib" title="Artur Sepp’s bibliography">
+  <meta property="og:title" content="Research publications · Artur Sepp">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Artur Sepp">
+  <meta property="og:image" content="${url}og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Artur Sepp · Research publications in quantitative finance">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="${url}og.png">
+  <meta property="og:url" content="$url">
+  <meta property="og:description" content="Browse $count published, forthcoming and working papers with source links and BibTeX citations.">
+  <script type="application/ld+json">$schema</script>
+  <style>
+$styles
+  </style>
+</head>
+<body id="top">
+  <a class="skip" href="#papers">Skip to papers</a>
+  <header>
+    <h1><a href="https://artursepp.com/">Artur Sepp</a> <span>/</span> Research publications</h1>
+    <nav aria-labelledby="profiles-label">
+      <span id="profiles-label">Profile</span>
+      $profiles
+    </nav>
+    <a href="publications.bib" download="publications.bib">Download all citations (BibTeX)</a>
+  </header>
+  <main>
+    <div id="filters" hidden>
+      <div class="statuses" role="group" aria-label="Publication status">
+        $statuses
+      </div>
+      <input type="search" aria-label="Search by title, author, journal, DOI or citation key" placeholder="Search papers">
+      <select aria-label="Citation year"><option value="">All years</option>$years</select>
+      <div class="topics" role="group" aria-label="Research topic">
+        $topics
+      </div>
+    </div>
+    <div class="feedback" hidden>
+      <output aria-live="polite"></output>
+      <button type="button" id="reset">Clear filters</button>
+    </div>
+    <div id="papers">
+$papers
+    </div>
+  </main>
+  <footer>
+    <a target="_blank" rel="noopener" href="https://github.com/ArturSepp/ArturSepp">Repository</a>
+    <a target="_blank" rel="noopener" href="https://github.com/ArturSepp/ArturSepp/blob/main/docs/publications.md">Markdown</a>
+    <a target="_blank" rel="noopener" href="https://github.com/ArturSepp/ArturSepp/blob/main/docs/documentation_standard.md#package-directory">Software citations</a>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+  <script>
+$script
+  </script>
+</body>
+</html>

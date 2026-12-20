@@ -4,3 +4,4 @@
 *.py    text eol=lf
 *.yml   text eol=lf
 *.yaml  text eol=lf
+*.bib   text eol=lf

@@ -243,6 +243,57 @@ calculations are used. In particular, identify
 when it supplies analytics or reporting. A stack reference does not add a runtime dependency
 to a standalone package.
 
+Use the [searchable bibliography](https://artursepp.github.io/ArturSepp/publications/)
+or the [GitHub reference page](publications.md) for Artur Sepp’s published articles,
+forthcoming articles and working papers. Both use [publications.bib](../publications.bib).
+Link a paper’s citation key to its record and cite the publisher or DOI for the method.
+Preserve established manuscript keys where changing them would break citations.
+
+### Maintaining the bibliography
+
+Edit only `publications.bib` for paper metadata. Use one braced field per line and
+separate entries with a blank line. Keep the key stable even when the author order or
+year changes. Use optional `% aliases:` comments immediately above an entry to list
+unambiguous older OSS keys, separated by spaces. Match ambiguous keys by title and DOI.
+
+- Use `@unpublished` with `note = {Working paper}` for a working paper. Cite the
+  linked version’s authors, year and DOI. Omit journal and issue details.
+- On acceptance, change the entry to `@article`, set the journal and expected issue
+  year, and use `note = {Forthcoming}`. When the reading link is a preprint, its DOI
+  can appear in the note as `note = {Forthcoming. Preprint DOI 10.2139/ssrn.6785958}`.
+- On publication, remove the forthcoming note and verify the final author order,
+  title, issue year and pagination. Use `doi` for the publication DOI when available.
+
+Use a direct publisher link in `url`. If no stable publisher page is available,
+use the exact `https://doi.org/...` link for the publication DOI, then fall back to
+SSRN or arXiv. Titles link to the DOI when available and to `url` otherwise.
+The year links to the permanent citation anchor. Check Google Scholar for other
+versions before adding a new entry.
+
+Give every record a `% topics:` comment above the entry. Use one or more
+space-separated tags from `vol` (volatility and derivatives), `portfolio`
+(portfolio construction), `trend` (trend following), `digital` (digital assets)
+and `credit`. For example, use `% topics: portfolio digital` for crypto allocation.
+
+Use `% preprint:` for an additional SSRN or arXiv link. If both accompany a
+publisher URL, put the SSRN link in `% preprint:` and the arXiv link in `% arxiv:`.
+List each server once, counting the main `url`. The pages show SSRN first.
+For code, use one of `% replication:`, `% companion:` or `% software:` with a
+GitHub URL. Link to the paper’s reproduction instructions when available.
+Use companion code for illustrative examples and software for a package paper.
+The generator leaves these comments out of individual BibTeX snippets.
+
+Run [the generator](../scripts/build_publications.py) with the profile repository’s
+Python interpreter. It writes `docs/publications.md` and the local Pages preview at
+`agents/publications_site/publications/index.html`. Run it again with `--check` to
+verify the generated files. Include the regenerated Markdown with the bibliography.
+
+The [Pages workflow](../.github/workflows/publications.yml) runs manually on `main`
+after GitHub Actions is selected as the Pages source. It checks the committed Markdown
+and builds a fresh site from the same revision. Only the site directory is deployed.
+
+### Checking references and examples
+
 Cite methodological claims near the claim and give bibliographic details under References.
 Check names, dates, titles, equation numbers, and DOIs against primary sources. Follow each
 repository's rules for published-paper versus source numbering. Software citations identify
