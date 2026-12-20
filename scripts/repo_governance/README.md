@@ -1,12 +1,12 @@
 # Portfolio repository workflow
 
-This directory is the versioned control plane for local work across the 14 repositories in the
+This directory is the versioned control plane for local work across the registered repositories in the
 adjacent `my_github` folder. It provides one registry and one command interface without erasing
 repository-specific test, lint, numerical, or release constraints.
 
 The local execution registry is `portfolio_registry.json`. Public package identity, metadata,
 dependency edges, and release policy remain in `../public_registry.json`; the policy check proves
-that the ten public-package entries in both registries agree.
+that the public-package entries in both registries agree.
 
 From any registered checkout:
 
@@ -53,6 +53,25 @@ default; `-Write` regenerates the manifest after a deliberate shared-core update
 Build LaTeX through `Build-AgentLatex.ps1 -MainTex <path>`. Auxiliary files and the default PDF
 stay on C:. `-Publish` copies the final PDF beside the source and refuses to overwrite it;
 `-ForcePublish` is the explicit overwrite operation.
+
+## Local verification and private CI
+
+Each root `AGENTS.md` carries the [private CI policy](private_ci.md) and the
+[environment reuse policy](environment_reuse.md) outside the generated agent core.
+Keep each block in sync with its template. Only the environment template substitutes
+the repository and interpreter names. The policy check rejects missing, repeated
+or changed blocks.
+
+Run `Invoke-Repo.ps1 -Repo ArturSepp -Task verify` for the governance tests and
+portfolio policy checks. Use `-All -Task verify` for all registered project suites.
+These commands run locally. The policy check compares instructions offline and
+does not fetch live balances, change billing or start Actions runs.
+
+Before batching private pushes, check the billing owner's remaining included
+compute and allow for concurrent jobs and required release checks. A separate
+organisation has its own allowance. Check existing runs for the target commit
+before requesting another. When blocked, record the repository, commit and
+outstanding checks so only the current revision needs a retry after reset.
 
 ## Retained roadmap exceptions
 

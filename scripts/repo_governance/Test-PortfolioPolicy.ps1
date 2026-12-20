@@ -12,16 +12,20 @@ if (-not $RepositoriesRoot) { $RepositoriesRoot = Join-Path $registryDirectory $
 $root = (Resolve-Path -LiteralPath $RepositoriesRoot).Path
 $violations = [System.Collections.Generic.List[string]]::new()
 
-function Test-EnvironmentReusePolicy {
-    param([string]$Instructions, [string]$Template, [string]$Directory, [string]$EnvironmentName)
-    $expected = $Template.Replace('{{repository}}', $Directory).Replace('{{environment}}', $EnvironmentName)
-    $pattern = '(?ms)^<!-- BEGIN ENVIRONMENT REUSE -->$.*?^<!-- END ENVIRONMENT REUSE -->$'
+function Test-AgentPolicyBlock {
+    param([string]$Instructions, [string]$Template, [string]$Marker)
     $normal = $Instructions.Replace("`r`n", "`n")
-    $blocks = [regex]::Matches($normal, $pattern)
-    return ($blocks.Count -eq 1 -and $blocks[0].Value -ceq $expected.Replace("`r`n", "`n").Trim())
+    $expected = $Template.Replace("`r`n", "`n").Trim()
+    $tag = [regex]::Escape($Marker)
+    $edges = [regex]::Matches($normal, "(?m)^<!-- (?:BEGIN|END) $tag -->$")
+    if ($edges.Count -ne 2) { return $false }
+    $start = $edges[0].Index
+    $length = $edges[1].Index + $edges[1].Length - $start
+    return $normal.Substring($start, $length) -ceq $expected
 }
 
 $reuseTemplate = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'environment_reuse.md'))
+$ciTemplate = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'private_ci.md'))
 
 function Test-RelativePathExcluded {
     param(
@@ -82,8 +86,12 @@ foreach ($repository in $registry.repositories) {
         $violations.Add("$($repository.name): AGENTS.md is missing")
     } else {
         $agents = Get-Content -LiteralPath $agentsPath -Raw
-        if (!(Test-EnvironmentReusePolicy $agents $reuseTemplate $repository.directory $repository.python_environment)) {
+        $reuse = $reuseTemplate.Replace('{{repository}}', $repository.directory).Replace('{{environment}}', $repository.python_environment)
+        if (!(Test-AgentPolicyBlock $agents $reuse 'ENVIRONMENT REUSE')) {
             $violations.Add("$($repository.name): AGENTS.md environment reuse policy is missing or differs from environment_reuse.md")
+        }
+        if (!(Test-AgentPolicyBlock $agents $ciTemplate 'PRIVATE CI')) {
+            $violations.Add("$($repository.name): AGENTS.md private CI policy is missing or differs from private_ci.md")
         }
         if ($agents -notmatch [regex]::Escape('agents/ROADMAP_<feature>.md')) {
             $violations.Add("$($repository.name): AGENTS.md lacks the agent-artifact rule")

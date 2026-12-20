@@ -8,8 +8,8 @@
 - Preserve explicitly required paper, production, candidate and rollback environments.
   Historical run instructions do not authorise recreating them. Never replace a missing
   production environment with a different version. Follow its qualification procedure.
-- For a required clean install, prefer disposable CI with approved inputs. Locally use
-  at most one temporary `C:\Python\{{repository}}Check312`. Run independent profiles
+- For a required clean install, use approved inputs locally or in an existing CI job.
+  Locally use at most one temporary `C:\Python\{{repository}}Check312`. Run independent profiles
   sequentially from empty installs. Keep all existing test and isolation requirements.
   Never nest environments or accumulate package copies inside an existing environment.
 - If the temporary path is occupied, report it and stop that check. Never choose another
