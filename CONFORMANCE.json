@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-19T10:47:06.090498+00:00",
+  "observed_at": "2026-12-20T10:51:16.695565+00:00",
   "mode": "online",
   "packages": [
     {
@@ -1103,7 +1103,7 @@
         {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 2.21.0.dev16: prepared/unpublished; GitHub Release page optional"
+          "detail": "main/source 2.21.0.dev17: prepared/unpublished; GitHub Release page optional"
         },
         {
           "check": "pypi_metadata",
@@ -1161,9 +1161,14 @@
           "detail": "2.0.0: missing or unreadable v2.0.0"
         },
         {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v2.0.1: matches published version"
+        },
+        {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 2.0.0: published"
+          "detail": "main/source 2.0.1: published"
         },
         {
           "check": "pypi_metadata",
