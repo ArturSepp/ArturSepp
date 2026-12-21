@@ -28,18 +28,16 @@ class RegistryTests(unittest.TestCase):
         self.assertIn("cash-flows", command)
         self.assertNotIn("--remove-topic", command)
 
-    def test_documentation_override_and_existing_rtd_defaults(self):
-        packages = c.load_registry()["packages"]
-        fm = next(p for p in packages if p["import"] == "factormodels")
-        expected = "https://factormodels.readthedocs.io"
-        self.assertEqual(c.documentation_url(fm), expected)
-        for package in packages:
-            if package["import"] != "factormodels":
-                self.assertEqual(c.documentation_url(package),
-                                 f"https://{package['rtd']}.readthedocs.io")
-        self.assertEqual(build_stats.DOCS[fm["dist"]], expected)
-        command = next(x for x in about.commands({"owner": "ArturSepp", "packages": [fm]}))
-        self.assertEqual(command[command.index("--homepage") + 1], expected)
+    def test_direct_documentation_links_for_profile_and_distributions(self):
+        registry = c.load_registry()
+        for package, command in zip(registry["packages"], about.commands(registry), strict=True):
+            with self.subTest(repo=package["repo"]):
+                base = f"https://{package['rtd']}.readthedocs.io/en/"
+                profile = base + ("stable/" if package["import"] == "qis" else "latest/")
+                distribution = base + "stable/" if package["import"] == "factorlasso" else profile
+                self.assertEqual(build_stats.DOCS[package["dist"]], profile)
+                self.assertEqual(command[command.index("--homepage") + 1], profile)
+                self.assertEqual(c.documentation_url(package, distribution=True), distribution)
 
     def test_invalid_documentation_override_rejected(self):
         for value in ("", "/docs/index.md", "http://example.org/docs", 7):
@@ -295,7 +293,7 @@ class RegistryTests(unittest.TestCase):
         def fetch(url):
             if "pypi.org" in url:
                 return {"releases": {}, "info": {"summary": package["summary"], "project_urls": urls}}
-            return {"description": package["summary"], "homepage": f"https://{package['rtd']}.readthedocs.io", "topics": package["topics"]}
+            return {"description": package["summary"], "homepage": c.documentation_url(package), "topics": package["topics"]}
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "pyproject.toml").write_text('[project]\nname="qis"\nversion="1.0.0"\n')

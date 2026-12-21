@@ -24,15 +24,17 @@ AGENT_MANIFEST = Path(__file__).with_name("agent_core_manifest.json")
 URL_KEYS = {"Homepage", "Documentation", "Repository", "Changelog", "Issues"}
 
 
-def documentation_url(package: dict) -> str:
-    """Resolve an explicit documentation URL or the existing Read the Docs default."""
-    url = package.get("documentation_url", f"https://{package['rtd']}.readthedocs.io")
+def documentation_url(package: dict, *, distribution: bool = False) -> str:
+    """Resolve the profile link, allowing package metadata to pin a different channel."""
+    url = package.get("documentation_url", f"https://{package['rtd']}.readthedocs.io/en/latest/")
+    if distribution:
+        url = package.get("distribution_documentation_url", url)
     if not isinstance(url, str) or re.search(r"\s", url):
         raise ValueError("documentation_url must be an absolute HTTPS URL")
     parsed = urllib.parse.urlsplit(url)
     if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
         raise ValueError("documentation_url must be an absolute HTTPS URL without credentials")
-    return url.rstrip("/")
+    return url
 
 
 def normalized(name: str) -> str:
@@ -57,6 +59,7 @@ def load_registry(path: Path = REGISTRY) -> dict:
             raise ValueError(f"Duplicate registry {field}")
     for package in packages:
         documentation_url(package)
+        documentation_url(package, distribution=True)
     graph = {p["import"]: set(p["core"]) | {x for xs in p["extras"].values() for x in xs}
              for p in packages}
     visited, active = set(), set()
@@ -192,7 +195,8 @@ def offline_checks(root: Path, package: dict, registry: dict) -> list[dict]:
         mismatches.append("summary")
     if set(metadata.get("urls", {})) != URL_KEYS | set(package.get("extra_url_keys", [])):
         mismatches.append("URL key set")
-    if metadata.get("urls", {}).get("Documentation", "").rstrip("/") != documentation_url(package):
+    expected_docs = documentation_url(package, distribution=True).rstrip("/")
+    if metadata.get("urls", {}).get("Documentation", "").rstrip("/") != expected_docs:
         mismatches.append("canonical Documentation URL")
     result.append(finding("source_metadata", "fail" if mismatches else "pass", ", ".join(mismatches) or "registry matches"))
     imports = {normalized(p["dist"]): p["import"] for p in registry["packages"]}
@@ -315,9 +319,10 @@ def network_checks(root: Path, package: dict, registry: dict, fetch=fetch_json) 
                                      registry.get("historical_release_gaps", {}).get(package["dist"], {})))
         info = data["info"]
         urls = info.get("project_urls") or {}
+        expected_docs = documentation_url(package, distribution=True).rstrip("/")
         stale = (info.get("summary") != package["summary"]
                  or set(urls) != URL_KEYS | set(package.get("extra_url_keys", []))
-                 or urls.get("Documentation", "").rstrip("/") != documentation_url(package))
+                 or urls.get("Documentation", "").rstrip("/") != expected_docs)
         result.append(finding("pypi_metadata", "fail" if stale else "pass", "latest published metadata differs; requires next release" if stale else "latest published summary and URL keys match"))
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         result.append(finding("pypi", "unknown", str(error)))
@@ -329,7 +334,7 @@ def network_checks(root: Path, package: dict, registry: dict, fetch=fetch_json) 
         errors = []
         if data["description"] != package["summary"]:
             errors.append("description")
-        if (data.get("homepage") or "").rstrip("/") != documentation_url(package):
+        if (data.get("homepage") or "").rstrip("/") != documentation_url(package).rstrip("/"):
             errors.append("homepage")
         if not set(package["topics"]).issubset(data["topics"]):
             errors.append("required topics")
