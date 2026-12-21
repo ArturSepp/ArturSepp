@@ -1,0 +1,61 @@
+name: Validate OSS citations
+
+on:
+  schedule:
+    - cron: "43 5 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "publications.bib"
+      - "docs/publications.md"
+      - "scripts/build_publications.py"
+      - "scripts/citation_checks.py"
+      - "scripts/check_citations.py"
+      - "scripts/tests/test_citation_checks.py"
+      - "scripts/public_registry.json"
+      - ".github/workflows/citations.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oss-citations
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.repository == 'ArturSepp/ArturSepp' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.12"
+      - name: Install the pinned YAML reader
+        run: python -m pip install --retries 5 --timeout 60 PyYAML==6.0.3
+      - name: Verify the checker and generated bibliography
+        run: |
+          python -m unittest discover -s scripts/tests -p test_citation_checks.py -v
+          python scripts/build_publications.py --check
+      - name: Compare public default branches with publications.bib
+        run: |
+          python scripts/check_citations.py --source github \
+            --json "$RUNNER_TEMP/citations/report.json" \
+            --summary "$RUNNER_TEMP/citations/review.md"
+      - name: Show results including failed checks
+        if: always()
+        run: |
+          if test -f "$RUNNER_TEMP/citations/review.md"; then
+            cat "$RUNNER_TEMP/citations/review.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: citation-review
+          path: ${{ runner.temp }}/citations/
+          if-no-files-found: warn
+          retention-days: 30

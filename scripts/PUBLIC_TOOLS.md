@@ -5,7 +5,7 @@ approved core and optional stack dependencies, and minimum GitHub topics. Existi
 outside this minimum remain valid. The graph includes StochVolModels' core pricing dependency
 on vanilla-option-pricers and its optional research integration with option-chain-analytics.
 
-Run the stdlib-only contract tests with `python -m unittest discover -s scripts/tests`.
+Run the contract tests with `python -m unittest discover -s scripts/tests`.
 On the maintainer's Windows machine use `C:\Python\ArturSepp312\Scripts\python.exe`.
 Never create a Python environment in a OneDrive checkout.
 
@@ -77,6 +77,60 @@ JSON/Markdown report. Collection has read-only credentials; report writing is a 
 `python scripts/update_github_about.py` prints exact proposed command arguments without making
 changes. Add `--apply` to update descriptions, homepages and the minimum topic set using an
 authenticated `gh` session. This does not change wikis, Discussions or remove existing topics.
+
+## Validate research citations
+
+[`publications.bib`](../publications.bib) is the authoritative catalogue. Run the checker
+from the profile repository with Git, Python 3.12 and PyYAML (pinned in
+`scripts/repo_governance/check-requirements.txt`). On the maintainer's Windows machine use
+
+```powershell
+. ./scripts/repo_governance/Enter-AgentRepo.ps1
+$interpreter = 'C:\Python\ArturSepp312\Scripts\python.exe'
+& $interpreter -B scripts/check_citations.py --summary agents/citations/review.md --json agents/citations/report.json
+& $interpreter -B scripts/check_citations.py --source head --repo StochVolModels
+& $interpreter -B -m unittest discover -s scripts/tests -p test_citation_checks.py
+```
+
+- The default `worktree` scan reads tracked files including unstaged edits and the local
+  bibliography. Untracked files are excluded. Use `--source head` for committed snapshots,
+  including the profile's committed bibliography. Both modes work offline. The other
+  repositories should be sibling checkouts or live under `--repos-root PATH`.
+- By default the checker covers all packages in `public_registry.json`, the profile and
+  the public `awesome-quant` fork. Register new packages in that file. Repeat `--repo NAME`
+  to restrict the scan. The profile check also compares the generated Markdown page.
+- `--source github` uses the current profile commit and temporary shallow clones of the
+  other public default branches. The checker reads Git blobs without running package code.
+  [Validate OSS citations](../.github/workflows/citations.yml) runs this mode at **05:43 UTC
+  daily**, manually on `main`, and after changes to the master, page, registry or checker
+  on `main`. It posts a job summary and retains the Markdown and JSON reports for 30 days.
+  Changes in package repositories are picked up at the next scan. This workflow has read
+  access and cannot commit corrections or publish the research page.
+
+### Interpreting findings
+
+- **Exit 0** means all requested scans completed with no blocking discrepancies. Review
+  advisories separately. They cover omitted details in prose and unmatched research records,
+  including revisions that may be intentionally outside the catalogue.
+- **Exit 1** indicates a discrepancy or malformed citation source. Check the reported file,
+  line, master key, observed value and expected value. For prose the line marks the start of
+  the passage. For notebooks it refers to the combined cell sources. When fixing a reference,
+  preserve its local key and any citations that use that key.
+- **Exit 2** indicates an incomplete scan, invalid catalogue or invalid arguments. Restore
+  access or fix the input and rerun before treating the results as complete.
+
+The checker reads braced BibTeX records (including examples), CFF research references and
+preferred citations, documentation inventories, and identifiable citations in Markdown,
+reStructuredText, Python and notebook sources. It matches keys and `% aliases:`, titles,
+DOIs and source URLs. The year comes from the record even when its key contains another
+year. Keep preprint identifiers separate from published DOIs. A pinned manuscript version
+in StochVolModels may retain its explicit release URL.
+
+Free-text matching uses titles, linked author names and a small set of file-specific
+bylines in [`citation_checks.py`](citation_checks.py). Ambiguous shorthand may go unmatched.
+The check skips software releases, manuscript sources and bibliographies under `papers/`,
+archived material, change logs, tests and notebook outputs. It checks paper READMEs and
+root `paper.bib` files. It compares identifiers locally and does not test web availability.
 
 ## Live sitemap verification
 
