@@ -889,24 +889,21 @@ Working paper<br>
 
 <a name="sepprakhmonov2023b"></a>
 
-**[What Is a Robust Stochastic Volatility Model?](https://doi.org/10.2139/ssrn.4647027)** · [2023](#sepprakhmonov2023b)<br>
+**[What Is a Robust Stochastic Volatility Model? Measure Changes, Martingality and a Common Pricing Method](https://github.com/ArturSepp/StochVolModels/blob/main/papers/robust_volatility_models_2026/paper/robust_volatility_models.pdf)** · [2026](#sepprakhmonov2023b)<br>
 Sepp, A. and Rakhmonov, P.<br>
 Working paper<br>
-[SSRN preprint](https://ssrn.com/abstract=4647027) · [Replication code](https://github.com/ArturSepp/StochVolModels/tree/588193611f4fbf5595d60b198e34cb5c24826f8a/papers/volatility_models)
+[Manuscript](https://github.com/ArturSepp/StochVolModels/blob/main/papers/robust_volatility_models_2026/paper/robust_volatility_models.pdf) · [Earlier SSRN version](https://ssrn.com/abstract=4647027) · [Replication code](https://github.com/ArturSepp/StochVolModels/tree/main/papers/robust_volatility_models_2026)
 
 <details>
 <summary>BibTeX</summary>
 
-[DOI 10.2139/ssrn.4647027](https://doi.org/10.2139/ssrn.4647027)
-
 ```bibtex
 @unpublished{sepprakhmonov2023b,
   author  = {Sepp, Artur and Rakhmonov, Parviz},
-  title   = {What Is a Robust Stochastic Volatility Model?},
-  year    = {2023},
+  title   = {What Is a Robust Stochastic Volatility Model? Measure Changes, Martingality and a Common Pricing Method},
+  year    = {2026},
   note    = {Working paper},
-  doi     = {10.2139/ssrn.4647027},
-  url     = {https://ssrn.com/abstract=4647027}
+  url     = {https://github.com/ArturSepp/StochVolModels/blob/main/papers/robust_volatility_models_2026/paper/robust_volatility_models.pdf}
 }
 ```
 

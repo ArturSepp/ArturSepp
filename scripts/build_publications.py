@@ -247,11 +247,16 @@ def primary_url(data):
 
 def source_links(data):
     """List the publisher, SSRN, arXiv and code in consistent order."""
-    if urlsplit(data["url"]).hostname not in PREPRINT_HOSTS:
-        yield "Publisher", data["url"]
+    host = urlsplit(data["url"]).hostname
+    manuscript = data["section"] == "Working papers" and host == "github.com"
+    if host not in PREPRINT_HOSTS:
+        yield "Manuscript" if manuscript else "Publisher", data["url"]
     elif data["section"] == "Published" and "doi" in data:
         yield "Publisher", primary_url(data)
-    yield from preprint_links(data)
+    for label, url in preprint_links(data):
+        if manuscript and label == "SSRN preprint":
+            label = "Earlier SSRN version"
+        yield label, url
     for field, label in CODE_LABELS.items():
         if field in data:
             yield label, data[field]

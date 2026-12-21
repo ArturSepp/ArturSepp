@@ -377,11 +377,6 @@ class Catalogue:
             ]
             if key == "sepprakhmonov2023" and re.search(r"rough\s*$", left, re.IGNORECASE):
                 continue
-            if key == "sepprakhmonov2023b" and (
-                re.match(r"\W*Measure Changes", right, re.IGNORECASE)
-                or "earlier version" in right.lower()
-            ):
-                continue
             cited = list(self.byline[key].finditer(left))
             journal = row.get("journal", "")
             has_venue = journal and words(journal.split(",")[0]) in words(right)
@@ -439,14 +434,14 @@ class Catalogue:
                         and doi(row.get("doi", "absent")) not in text.lower()
                     ):
                         result.report(line, key, "publisher link", None, row["url"], level="review")
-                if (
-                    row["section"] == "Working papers"
-                    and row.get("doi")
-                    and not linked
-                    and (cited or paper_index or "submitted" in visible.lower())
-                    and row["doi"].lower() not in text.lower()
-                ):
-                    result.report(line, key, "working paper link", None, row["url"], level="review")
+                if row["section"] == "Working papers" and (cited or paper_index or "submitted" in visible.lower()):
+                    if urlsplit(row["url"]).hostname == "github.com":
+                        # The earlier SSRN record alone cannot identify a revised manuscript.
+                        missing = row["url"] not in links
+                    else:
+                        missing = row.get("doi") and not linked and row["doi"].lower() not in text.lower()
+                    if missing:
+                        result.report(line, key, "working paper link", None, row["url"], level="review")
         location = f"{result.repo}/{result.path}"
         for key, patterns in SHORT_FORMS.items():
             if key in seen or key not in self.entries:

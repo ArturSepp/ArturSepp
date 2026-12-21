@@ -333,6 +333,24 @@ class PublicationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 catalogue.read_entries(f"% topics: {tags}\n" + block)
 
+    def test_github_working_paper_links_manuscript_and_earlier_ssrn_separately(self):
+        source = """% preprint: https://ssrn.com/abstract=1234567
+@unpublished{revision,
+  author = {Sepp, Artur},
+  title = {A revised working paper},
+  year = {2026},
+  note = {Working paper},
+  url = {https://github.com/ArturSepp/Example/blob/main/paper.pdf}
+}"""
+        _, data, _ = catalogue.read_entries(source)[0]
+        self.assertEqual(catalogue.primary_url(data), data["url"])
+        self.assertEqual(list(catalogue.source_links(data)), [
+            ("Manuscript", data["url"]), ("Earlier SSRN version", data["preprint"]),
+        ])
+        for page in (catalogue.render(source), catalogue.site_files(source)["publications/index.html"]):
+            self.assertIn("Earlier SSRN version", page)
+            self.assertNotIn("Publisher", page)
+
     def test_aliases_resolve_without_duplicate_citations(self):
         key, _, block = catalogue.read_entries(catalogue.SOURCE.read_text(encoding="utf-8"))[0]
         source = "% aliases: LegacyKey\n" + block

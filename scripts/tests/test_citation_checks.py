@@ -136,6 +136,30 @@ class StructuredTest(unittest.TestCase):
                     self.assertEqual(result.keys, {key})
                     self.assertEqual(result.findings, [])
 
+    def test_revised_working_paper_checks_year_and_link_even_with_earlier_version(self):
+        source = """% preprint: https://ssrn.com/abstract=1234567
+@unpublished{sepprakhmonov2023b,
+  author = {Sepp, Artur and Rakhmonov, Parviz},
+  title = {What Is a Robust Stochastic Volatility Model? A Revision},
+  year = {2026},
+  note = {Working paper},
+  url = {https://github.com/ArturSepp/Example/blob/main/paper.pdf}
+}"""
+        catalogue = Catalogue(source)
+        paper = catalogue.entries["sepprakhmonov2023b"]
+        citation = (
+            f"Sepp and Rakhmonov (2026), [{paper['title']}]({paper['url']}). "
+            f"Earlier version [SSRN]({paper['preprint']})."
+        )
+
+        def scan(text):
+            return inspect(text, "README.md", catalogue=catalogue)
+
+        self.assertEqual(scan(citation).findings, [])
+        self.assertEqual(errors(scan(citation.replace("(2026)", "(2023)"))), {"year"})
+        missing = scan(citation.replace(paper["url"], paper["preprint"]))
+        self.assertEqual([f["field"] for f in missing.findings], ["working paper link"])
+
     def test_alias_uses_master_year_even_if_key_has_another_year(self):
         row = BLOCKS[JOIM].replace(JOIM, "sepp2026convexity")
         self.assertFalse(inspect(row).findings)
