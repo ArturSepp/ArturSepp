@@ -1,61 +1,61 @@
 {
-  "observed_at": "2026-12-20T12:52:54.409340+00:00",
+  "observed_at": "2026-12-21T16:15:46.094202+00:00",
   "packages": {
     "qis": {
       "source": "https://pepy.tech/projects/qis",
-      "month": 25274,
-      "total": 277998
+      "month": 24573,
+      "total": 278361
     },
     "optimalportfolios": {
       "source": "https://pepy.tech/projects/optimalportfolios",
-      "month": 8439,
-      "total": 95437
+      "month": 8539,
+      "total": 95582
     },
     "factorlasso": {
       "source": "https://pepy.tech/projects/factorlasso",
-      "month": 7447,
-      "total": 58819
+      "month": 7441,
+      "total": 58986
     },
     "factormodels": {
       "source": "https://pepy.tech/projects/factormodels",
-      "month": 2594,
-      "total": 5920
+      "month": 2530,
+      "total": 5969
     },
     "stochvolmodels": {
       "source": "https://pepy.tech/projects/stochvolmodels",
-      "month": 3549,
-      "total": 39353
+      "month": 3623,
+      "total": 39453
     },
     "option-chain-analytics": {
       "source": "https://pepy.tech/projects/option-chain-analytics",
-      "month": 3468,
-      "total": 26224
+      "month": 3486,
+      "total": 26252
     },
     "vanilla-option-pricers": {
       "source": "https://pepy.tech/projects/vanilla-option-pricers",
-      "month": 3112,
-      "total": 17311
+      "month": 3140,
+      "total": 17375
     },
     "trendfollowing": {
       "source": "https://pepy.tech/projects/trendfollowing",
-      "month": 3120,
-      "total": 10884
+      "month": 2958,
+      "total": 10944
     },
     "goal-based-allocation": {
       "source": "https://pepy.tech/projects/goal-based-allocation",
-      "month": 710,
-      "total": 5269
+      "month": 685,
+      "total": 5278
     },
     "privateassets": {
       "source": "https://pepy.tech/projects/privateassets",
-      "month": 906,
-      "total": 3465,
+      "month": 921,
+      "total": 3483,
       "month_days_reported": 29
     },
     "bbg-fetch": {
       "source": "https://pepy.tech/projects/bbg-fetch",
-      "month": 2705,
-      "total": 46473
+      "month": 2653,
+      "total": 46485
     }
   }
 }
