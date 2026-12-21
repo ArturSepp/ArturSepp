@@ -189,6 +189,30 @@ class PublicationTests(unittest.TestCase):
         published = re.sub(r'  doi +.*\n', '', published)
         self.assertEqual(catalogue.group_entries(published)["Published"][0][0], key)
 
+    def test_online_supplement_is_distinct_from_preprint_and_article(self):
+        source = """@article{examplekey,
+  title = {Example},
+  author = {Sepp, Artur},
+  year = {2027},
+  journal = {Example Journal},
+  note = {Forthcoming. Supplement DOI 10.2139/ssrn.1234567},
+  url = {https://ssrn.com/abstract=1234567}
+}"""
+        key, data, block = catalogue.read_entries(source)[0]
+        self.assertEqual(data["section"], "Forthcoming")
+        self.assertNotIn("doi", data)
+        self.assertNotIn("preprintdoi", data)
+        self.assertEqual(data["supplementdoi"], "10.2139/ssrn.1234567")
+        self.assertIn(data["supplementdoi"], catalogue.search_text(key, data))
+        for rendered in (catalogue.render(source), catalogue.paper_html(key, data, block)):
+            self.assertIn("SSRN supplement", rendered)
+            self.assertIn("Supplement DOI 10.2139/ssrn.1234567", rendered)
+            self.assertNotIn("SSRN preprint", rendered)
+        for invalid in (source.replace("=1234567", "=7654321"),
+                        source.replace("https://ssrn.com/abstract=1234567", "https://example.org/paper")):
+            with self.assertRaises(ValueError):
+                catalogue.read_entries(invalid)
+
     def test_distinguish_publication_doi_from_preprint_doi(self):
         journal = """@article{articlekey,
   author = {Sepp, Artur},

@@ -260,7 +260,9 @@ unambiguous older OSS keys, separated by spaces. Match ambiguous keys by title a
   linked version’s authors, year and DOI. Omit journal and issue details.
 - On acceptance, change the entry to `@article`, set the journal and expected issue
   year, and use `note = {Forthcoming}`. When the reading link is a preprint, its DOI
-  can appear in the note as `note = {Forthcoming. Preprint DOI 10.2139/ssrn.6785958}`.
+  can appear in the note as `note = {Forthcoming. Preprint DOI 10.48550/arXiv.2510.21297}`.
+  For an online supplement, use `note = {Forthcoming. Supplement DOI 10.2139/ssrn.6785958}`.
+  Keep either identifier separate from the journal article's DOI.
 - On publication, remove the forthcoming note and verify the final author order,
   title, issue year and pagination. Use `doi` for the publication DOI when available.
 

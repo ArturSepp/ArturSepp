@@ -16,12 +16,12 @@
 **[Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors](https://ssrn.com/abstract=6785958)** · [2027](#sepphansenkastenholz2027)<br>
 Sepp, A., Hansen, E. H. and Kastenholz, M.<br>
 The Journal of Portfolio Management<br>
-[SSRN preprint](https://ssrn.com/abstract=6785958) · [Replication code](https://github.com/ArturSepp/FactorModels/tree/main/papers/matf_cma_jpm_2026/replication)
+[SSRN supplement](https://ssrn.com/abstract=6785958) · [Replication code](https://github.com/ArturSepp/FactorModels/tree/main/papers/matf_cma_jpm_2026/replication)
 
 <details>
 <summary>BibTeX</summary>
 
-[Preprint DOI 10.2139/ssrn.6785958](https://doi.org/10.2139/ssrn.6785958)
+[Supplement DOI 10.2139/ssrn.6785958](https://doi.org/10.2139/ssrn.6785958)
 
 ```bibtex
 @article{sepphansenkastenholz2027,
@@ -29,7 +29,7 @@ The Journal of Portfolio Management<br>
   title   = {Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors},
   journal = {The Journal of Portfolio Management},
   year    = {2027},
-  note    = {Forthcoming. Preprint DOI 10.2139/ssrn.6785958},
+  note    = {Forthcoming. Supplement DOI 10.2139/ssrn.6785958},
   url     = {https://ssrn.com/abstract=6785958}
 }
 ```

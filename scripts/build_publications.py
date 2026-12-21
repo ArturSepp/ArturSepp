@@ -47,7 +47,7 @@ def validate_source(key, data, kind):
             kind != "article" or not data.get("doi") or data["url"] != "https://doi.org/" + data["doi"]):
         raise ValueError(f"{key}: use the exact publication DOI as a publisher fallback")
     note = data.get("note", "")
-    pending = re.fullmatch(rf"Forthcoming(?:\. Preprint DOI ({DOI}))?", note)
+    pending = re.fullmatch(rf"Forthcoming(?:\. (Preprint|Supplement) DOI ({DOI}))?", note)
     if kind == "unpublished":
         if note != "Working paper" or data.keys() & {"journal", "volume", "number", "pages"}:
             raise ValueError(f"{key}: use the Working paper note without journal details")
@@ -59,7 +59,7 @@ def validate_source(key, data, kind):
             raise ValueError(f"{key}: unsupported publication note {note!r}")
         data["section"] = "Forthcoming" if pending else "Published"
         if pending and pending[1]:
-            data["preprintdoi"] = pending[1]
+            data[pending[1].lower() + "doi"] = pending[2]
 
     doi = data.get("doi", "")
     if doi and not re.fullmatch(DOI, doi):
@@ -68,7 +68,7 @@ def validate_source(key, data, kind):
         raise ValueError(f"{key}: a preprint DOI cannot identify a journal article")
     if doi and ("/doi/" in url.path or "/article/10." in url.path) and not url.path.lower().endswith(doi.lower()):
         raise ValueError(f"{key}: publisher URL and DOI disagree")
-    identifier = data.get("preprintdoi") or (doi if kind == "unpublished" else "")
+    identifier = data.get("supplementdoi") or data.get("preprintdoi") or (doi if kind == "unpublished" else "")
     if identifier:
         if url.hostname == "ssrn.com" and url.path.startswith("/abstract="):
             expected = "10.2139/ssrn." + url.path.split("=")[1]
@@ -77,9 +77,9 @@ def validate_source(key, data, kind):
         else:
             expected = None
         if expected and identifier.lower() != expected.lower():
-            raise ValueError(f"{key}: preprint URL and DOI disagree")
-        if not expected and "preprintdoi" in data:
-            raise ValueError(f"{key}: missing preprint source URL")
+            raise ValueError(f"{key}: source URL and DOI disagree")
+        if not expected and kind == "article":
+            raise ValueError(f"{key}: missing preprint or supplement source URL")
 
 
 CODE_LABELS = {"replication": "Replication code", "companion": "Companion code", "software": "Source code"}
@@ -120,7 +120,7 @@ def read_annotations(block):
 
 
 def preprint_links(data):
-    """Allow one version per server, including a preprint in the main URL."""
+    """Return linked manuscripts or supplements, with one link per server."""
     versions = {}
     for field in ("url", "preprint", "arxiv"):
         if field not in data:
@@ -132,7 +132,8 @@ def preprint_links(data):
             versions[host] = data[field]
     for host, label in PREPRINT_HOSTS.items():
         if host in versions:
-            yield label + " preprint", versions[host]
+            supplement = "supplementdoi" in data and versions[host] == data["url"]
+            yield label + (" supplement" if supplement else " preprint"), versions[host]
 
 
 def read_entries(source):
@@ -171,7 +172,7 @@ def read_entries(source):
         if "number" in data and "volume" not in data:
             raise ValueError(f"{key}: use note for a standalone issue number")
         validate_source(key, data, kind)
-        for name in ("doi", "preprintdoi"):
+        for name in ("doi", "preprintdoi", "supplementdoi"):
             if name in data:
                 doi = data[name].casefold()
                 if doi in dois:
@@ -257,7 +258,8 @@ def source_links(data):
 
 
 def doi_link(data):
-    for field, prefix in (("doi", "DOI"), ("preprintdoi", "Preprint DOI")):
+    for field, prefix in (("doi", "DOI"), ("preprintdoi", "Preprint DOI"),
+                          ("supplementdoi", "Supplement DOI")):
         if doi := data.get(field):
             return f"{prefix} {doi}", "https://doi.org/" + doi
 
@@ -319,7 +321,8 @@ def render(source):
 def search_text(key, data):
     """Index citation metadata, excluding URLs, labels and BibTeX syntax."""
     fields = [plain(data["title"]), *author_names(data), author_line(data), venue_line(data),
-              data["year"], key, data["aliases"], data.get("doi", ""), data.get("preprintdoi", "")]
+              data["year"], key, data["aliases"], data.get("doi", ""), data.get("preprintdoi", ""),
+              data.get("supplementdoi", "")]
     return " ".join(filter(None, fields))
 
 
