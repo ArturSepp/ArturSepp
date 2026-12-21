@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-20T10:51:16.695565+00:00",
+  "observed_at": "2026-12-21T12:59:25.383454+00:00",
   "mode": "online",
   "packages": [
     {
@@ -301,9 +301,14 @@
           "detail": "v6.4.0: matches published version"
         },
         {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v6.4.0.post1: matches published version"
+        },
+        {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 6.4.0: published"
+          "detail": "main/source 6.4.0.post1: published"
         },
         {
           "check": "pypi_metadata",
@@ -396,9 +401,14 @@
           "detail": "v0.8.0: matches published version"
         },
         {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v0.8.0.post2: matches published version"
+        },
+        {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 0.8.0: published"
+          "detail": "main/source 0.8.0.post2: published"
         },
         {
           "check": "pypi_metadata",
@@ -702,8 +712,8 @@
         },
         {
           "check": "pypi_metadata",
-          "state": "pass",
-          "detail": "latest published summary and URL keys match"
+          "state": "fail",
+          "detail": "latest published metadata differs; requires next release"
         },
         {
           "check": "github_about",
@@ -717,8 +727,8 @@
       "checks": [
         {
           "check": "source_metadata",
-          "state": "fail",
-          "detail": "canonical Documentation URL"
+          "state": "pass",
+          "detail": "registry matches"
         },
         {
           "check": "dependency_graph",
@@ -902,8 +912,8 @@
         },
         {
           "check": "pypi_metadata",
-          "state": "fail",
-          "detail": "latest published metadata differs; requires next release"
+          "state": "pass",
+          "detail": "latest published summary and URL keys match"
         },
         {
           "check": "github_about",
@@ -917,8 +927,8 @@
       "checks": [
         {
           "check": "source_metadata",
-          "state": "fail",
-          "detail": "canonical Documentation URL"
+          "state": "pass",
+          "detail": "registry matches"
         },
         {
           "check": "dependency_graph",
@@ -982,8 +992,8 @@
         },
         {
           "check": "pypi_metadata",
-          "state": "fail",
-          "detail": "latest published metadata differs; requires next release"
+          "state": "pass",
+          "detail": "latest published summary and URL keys match"
         },
         {
           "check": "github_about",
@@ -1107,8 +1117,8 @@
         },
         {
           "check": "pypi_metadata",
-          "state": "pass",
-          "detail": "latest published summary and URL keys match"
+          "state": "fail",
+          "detail": "latest published metadata differs; requires next release"
         },
         {
           "check": "github_about",
@@ -1166,9 +1176,14 @@
           "detail": "v2.0.1: matches published version"
         },
         {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v2.0.1.post1: matches published version"
+        },
+        {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 2.0.1: published"
+          "detail": "main/source 2.0.1.post1: published"
         },
         {
           "check": "pypi_metadata",
@@ -1223,6 +1238,11 @@
         {
           "check": "published_tag",
           "state": "pass",
+          "detail": "v0.11.0.post1: matches published version"
+        },
+        {
+          "check": "published_tag",
+          "state": "pass",
           "detail": "v0.6.2: matches published version"
         },
         {
@@ -1238,7 +1258,7 @@
         {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 0.11.0: published"
+          "detail": "main/source 0.11.0.post1: published"
         },
         {
           "check": "pypi_metadata",
@@ -1321,9 +1341,14 @@
           "detail": "v0.5.1: matches published version"
         },
         {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v0.5.1.post2: matches published version"
+        },
+        {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 0.5.1: published"
+          "detail": "main/source 0.5.1.post2: published"
         },
         {
           "check": "pypi_metadata",
@@ -1401,9 +1426,14 @@
           "detail": "v2.3.0: matches published version"
         },
         {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v2.3.0.post1: matches published version"
+        },
+        {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 2.3.0: published"
+          "detail": "main/source 2.3.0.post1: published"
         },
         {
           "check": "pypi_metadata",
@@ -1521,9 +1551,19 @@
           "detail": "v6.1.1: matches published version"
         },
         {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v6.1.1.post1: matches published version"
+        },
+        {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v6.2.0: matches published version"
+        },
+        {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 6.1.1: published"
+          "detail": "main/source 6.2.0: published"
         },
         {
           "check": "pypi_metadata",
