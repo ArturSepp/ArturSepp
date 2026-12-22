@@ -1,6 +1,6 @@
 # Public package conformance
 
-Observed: 2026-12-21T12:59:25.383454+00:00 · mode: online
+Observed: 2026-12-22T12:42:36.151937+00:00 · mode: online
 
 GitHub Release pages are optional. Unpublished source versions are preparation states.
 
