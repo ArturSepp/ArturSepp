@@ -913,10 +913,10 @@ Working paper<br>
 
 <a name="sepprakhmonov2023b"></a>
 
-**[What is a robust stochastic volatility model? Measure changes, martingality and a common pricing method](https://github.com/ArturSepp/StochVolModels/blob/main/papers/robust_volatility_models_2026/paper/robust_volatility_models.pdf)** · [2026](#sepprakhmonov2023b)<br>
+**[What is a robust stochastic volatility model? Measure changes, martingality and a common pricing method](https://arxiv.org/abs/2612.36323)** · [2026](#sepprakhmonov2023b)<br>
 Sepp, A. and Rakhmonov, P.<br>
 Working paper<br>
-[Manuscript](https://github.com/ArturSepp/StochVolModels/blob/main/papers/robust_volatility_models_2026/paper/robust_volatility_models.pdf) · [Earlier SSRN version](https://ssrn.com/abstract=4647027) · [Replication code](https://github.com/ArturSepp/StochVolModels/tree/main/papers/robust_volatility_models_2026)
+[SSRN preprint](https://ssrn.com/abstract=4647027) · [arXiv preprint](https://arxiv.org/abs/2612.36323) · [Replication code](https://github.com/ArturSepp/StochVolModels/tree/main/papers/robust_volatility_models_2026)
 
 <details>
 <summary>BibTeX</summary>
@@ -927,7 +927,7 @@ Working paper<br>
   title   = {What is a robust stochastic volatility model? Measure changes, martingality and a common pricing method},
   year    = {2026},
   note    = {Working paper},
-  url     = {https://github.com/ArturSepp/StochVolModels/blob/main/papers/robust_volatility_models_2026/paper/robust_volatility_models.pdf}
+  url     = {https://arxiv.org/abs/2612.36323}
 }
 ```
 

@@ -11,7 +11,7 @@ Focused on systematic strategies, portfolio optimisation, stochastic volatility 
 [![Twitter](https://img.shields.io/badge/Twitter-@artursepp-1DA1F2?logo=twitter)](https://twitter.com/artursepp)
 [![Google Scholar](https://img.shields.io/badge/Google%20Scholar-Profile-4285F4?logo=googlescholar)](https://scholar.google.com/citations?user=UJy2xxMAAAAJ)
 [![SSRN](https://img.shields.io/badge/SSRN-Author%20Page-154881)](https://papers.ssrn.com/sol3/cf_dev/AbsByAuth.cfm?per_id=1229200)
-[![arXiv](https://img.shields.io/badge/arXiv-Author%20Page-B31B1B?logo=arxiv&logoColor=white)](https://arxiv.org/a/0000-0002-7038-1748.html)
+[![arXiv](https://img.shields.io/badge/arXiv-Author%20Page-154881?logo=arxiv&logoColor=white)](https://arxiv.org/a/0000-0002-7038-1748.html)
 [![ORCID](https://img.shields.io/badge/ORCID-0000--0002--7038--1748-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0002-7038-1748)
 
 ---
