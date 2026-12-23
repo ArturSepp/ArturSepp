@@ -52,6 +52,16 @@ $mutations = @($template.Replace('Sample082312', 'Sample312'),
                $template.Replace('SampleCheck312', 'SampleRetry312'), $template.Replace('finally', 'maybe'))
 """)
 
+    def test_local_runners_require_direct_dispatch_in_research_scripts(self):
+        self.check_policy(r"""
+$marker = 'LOCAL RUNNERS'
+$template = [IO.File]::ReadAllText((Join-Path $PWD 'local_runners.md'))
+$mutations = @($template.Replace('including research scripts', 'excluding research scripts'),
+               $template.Replace('class Locals(Enum)', 'class Cases(Enum)'),
+               $template.Replace('run_local(local=Locals.<CASE>)', 'main()'),
+               $template.Replace('Never replace', 'Replace'))
+""")
+
     def test_private_ci_preserves_limits_and_local_verification(self):
         self.check_policy(r"""
 $marker = 'PRIVATE CI'

@@ -26,6 +26,7 @@ function Test-AgentPolicyBlock {
 
 $reuseTemplate = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'environment_reuse.md'))
 $ciTemplate = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'private_ci.md'))
+$runnerTemplate = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'local_runners.md'))
 
 function Test-RelativePathExcluded {
     param(
@@ -92,6 +93,9 @@ foreach ($repository in $registry.repositories) {
         }
         if (!(Test-AgentPolicyBlock $agents $ciTemplate 'PRIVATE CI')) {
             $violations.Add("$($repository.name): AGENTS.md private CI policy is missing or differs from private_ci.md")
+        }
+        if (!(Test-AgentPolicyBlock $agents $runnerTemplate 'LOCAL RUNNERS')) {
+            $violations.Add("$($repository.name): AGENTS.md local runner policy is missing or differs from local_runners.md")
         }
         if ($agents -notmatch [regex]::Escape('agents/ROADMAP_<feature>.md')) {
             $violations.Add("$($repository.name): AGENTS.md lacks the agent-artifact rule")

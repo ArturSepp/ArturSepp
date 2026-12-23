@@ -107,8 +107,9 @@ Run the inventory alone from the ArturSepp checkout with the registered interpre
 
 ## Local verification and private CI
 
-Each root `AGENTS.md` carries the [private CI policy](private_ci.md) and the
-[environment reuse policy](environment_reuse.md) outside the generated agent core.
+Each root `AGENTS.md` carries the [private CI policy](private_ci.md),
+[environment reuse policy](environment_reuse.md) and [local runner policy](local_runners.md)
+outside the generated agent core.
 Keep each block in sync with its template. Only the environment template substitutes
 the repository and interpreter names. The policy check rejects missing, repeated
 or changed blocks.
