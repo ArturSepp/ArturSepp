@@ -78,6 +78,26 @@ JSON/Markdown report. Collection has read-only credentials; report writing is a 
 changes. Add `--apply` to update descriptions, homepages and the minimum topic set using an
 authenticated `gh` session. This does not change wikis, Discussions or remove existing topics.
 
+## Publications traffic
+
+The GitHub Pages catalogue has a separate Statcounter project configuration in
+[`statcounter.json`](templates/publications/statcounter.json). Leave both fields
+`null` to omit the tracker entirely. To enable it, copy only the numeric
+`sc_project` and public `sc_security` string from the dedicated Pages project's
+[installation snippet](https://statcounter.com/default/). Keep account credentials,
+API keys and the WordPress project configuration out of this file.
+
+Rebuild with `scripts/build_publications.py` and verify with `--check`.
+The script loads only on the canonical HTTPS publications page and skips browsers
+signalling Global Privacy Control or Do Not Track. Local previews never load it.
+The generated Markdown, citation identifiers and downloads stay free of campaign tags.
+
+README navigation uses `utm_source=github`, `utm_medium=readme` (or `profile`),
+the repository name from `public_registry.json` as `utm_campaign` and the link
+placement as `utm_content`. Keep any citation fragment after the query string.
+These parameters identify the link used. A README copied to PyPI or a documentation
+site can carry the same tags, so check the referring domain when interpreting visits.
+
 ## Validate research citations
 
 [`publications.bib`](../publications.bib) is the authoritative catalogue. Run the checker

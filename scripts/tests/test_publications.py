@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import re
+import shutil
 import struct
 import tempfile
 import unittest
@@ -367,6 +368,35 @@ class PublicationTests(unittest.TestCase):
         html = catalogue.site_files(source)["publications/index.html"]
         self.assertIn("Rates &lt; 1 &amp; volatility &lt;/script&gt;", html)
         self.assertIn(r"Rates \u003c 1 & volatility \u003c/script>", html)
+
+    def test_statcounter_is_optional_and_scoped_to_the_publications_page(self):
+        source = catalogue.SOURCE.read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as temp:
+            templates = shutil.copytree(catalogue.TEMPLATES, Path(temp) / "templates")
+            config = templates / "statcounter.json"
+            with patch.object(catalogue, "TEMPLATES", templates):
+                config.write_text('{"sc_project":null,"sc_security":null}', encoding="utf-8")
+                disabled = catalogue.site_files(source)
+                config.write_text('{"sc_project":123456,"sc_security":"ab1234cd"}', encoding="utf-8")
+                enabled = catalogue.site_files(source)
+        page = "publications/index.html"
+        self.assertNotIn("statcounter", disabled[page].lower())
+        self.assertEqual({name for name in enabled if enabled[name] != disabled[name]}, {page})
+        self.assertEqual(enabled[page].count("https://www.statcounter.com/counter/counter.js"), 1)
+        self.assertIn(f'location.origin + location.pathname !== "{catalogue.SITE_URL}"', enabled[page])
+        self.assertIn("window.sc_project = 123456;", enabled[page])
+        self.assertIn('window.sc_security = "ab1234cd";', enabled[page])
+        self.assertIn("Statcounter privacy", enabled[page])
+        self.assertEqual(enabled["publications/publications.bib"], source)
+
+    def test_statcounter_rejects_incomplete_and_unsafe_config(self):
+        for config in ({"sc_project": 11}, {"sc_project": 11, "sc_security": None},
+                       {"sc_project": None, "sc_security": "ab1234cd"},
+                       {"sc_project": 11, "sc_security": "</script>"},
+                       {"sc_project": True, "sc_security": "ab1234cd"},
+                       {"sc_project": 11, "sc_security": "ab1234cd", "api_key": "unused"}):
+            with self.subTest(config=config), self.assertRaises(ValueError):
+                catalogue.statcounter_assets(config)
 
     def test_build_detects_stale_or_unexpected_site_files(self):
         with tempfile.TemporaryDirectory() as temp:

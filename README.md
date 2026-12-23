@@ -4,9 +4,9 @@
 
 Focused on systematic strategies, portfolio optimisation, stochastic volatility modelling, and robust statistical methods. Currently Global Head of Quantitative Analytics at [LGT Private Banking](https://www.lgt.com/). Co-originator of the Robust Optimisation of Strategic and Active Asset Allocation (ROSAA) framework and the Karasinski-Sepp log-normal beta stochastic volatility model. Advisory Board member of [The Journal of Portfolio Management](https://www.pm-research.com/content/iijpormgmt) and Associate Editor of the [Journal of Computational Finance](https://www.risk.net/static/journal-of-computational-finance-editorial-board).
 
-**[Research publications](https://artursepp.github.io/ArturSepp/publications/)** · [GitHub reference page](docs/publications.md) · [BibTeX](publications.bib) · [Website and speaking](https://artursepp.com)
+**[Research publications](https://artursepp.github.io/ArturSepp/publications/?utm_source=github&utm_medium=profile&utm_campaign=ArturSepp&utm_content=publications)** · [GitHub reference page](docs/publications.md) · [BibTeX](publications.bib) · [Website and speaking](https://artursepp.com/?utm_source=github&utm_medium=profile&utm_campaign=ArturSepp&utm_content=website)
 
-[![Website](https://img.shields.io/badge/Website-artursepp.com-blue)](https://artursepp.com)
+[![Website](https://img.shields.io/badge/Website-artursepp.com-blue)](https://artursepp.com/?utm_source=github&utm_medium=profile&utm_campaign=ArturSepp&utm_content=website_badge)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-artursepp-0077B5?logo=linkedin)](https://www.linkedin.com/in/artursepp/)
 [![Twitter](https://img.shields.io/badge/Twitter-@artursepp-1DA1F2?logo=twitter)](https://twitter.com/artursepp)
 [![Google Scholar](https://img.shields.io/badge/Google%20Scholar-Profile-4285F4?logo=googlescholar)](https://scholar.google.com/citations?user=UJy2xxMAAAAJ)

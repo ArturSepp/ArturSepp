@@ -425,6 +425,24 @@ def structured_data(rows):
     }
 
 
+def statcounter_assets(config):
+    """Use only public installation values. A disabled site makes no analytics requests."""
+    if not isinstance(config, dict) or config.keys() != {"sc_project", "sc_security"}:
+        raise ValueError("Expected only sc_project and sc_security in statcounter.json")
+    project, security = config["sc_project"], config["sc_security"]
+    if project is None and security is None:
+        return "", ""
+    if (type(project) is not int or not 0 < project < 2**53 or
+            not isinstance(security, str) or not re.fullmatch(r"[a-zA-Z0-9]+", security)):
+        raise ValueError("Supply both public Statcounter fields or set both to null")
+    script = Template((TEMPLATES / "statcounter.js").read_text(encoding="utf-8")).substitute(
+        page=json.dumps(SITE_URL), project=project, security=json.dumps(security),
+    )
+    notice = ('<a target="_blank" rel="noopener" href="https://statcounter.com/about/legal/">'
+              'Statcounter privacy</a>\n    ')
+    return notice, f"  <script>\n{script.rstrip()}\n  </script>\n"
+
+
 def site_files(source):
     """Return the entire deployment. There are no runtime requests for citation data."""
     sections = group_entries(source)
@@ -438,7 +456,9 @@ def site_files(source):
     def asset(name):
         return (TEMPLATES / name).read_text(encoding="utf-8").strip()
 
+    notice, analytics = statcounter_assets(json.loads(asset("statcounter.json")))
     page = Template(asset("index.html")).substitute(
+        privacy=notice, analytics=analytics,
         url=SITE_URL, count=len(rows), statuses=filter_buttons("status", statuses),
         topics=filter_buttons("topic", {"all": "All topics", **TOPICS}),
         profiles="\n      ".join(
