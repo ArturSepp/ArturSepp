@@ -1,12 +1,12 @@
 # Public package conformance
 
-Observed: 2026-12-23T12:19:52.095320+00:00 · mode: online
+Observed: 2026-12-24T12:28:41.320276+00:00 · mode: online
 
 GitHub Release pages are optional. Unpublished source versions are preparation states.
 
 | Package | Pass | Fail | Known gap | Unknown | Findings |
 |---|---:|---:|---:|---:|---|
-| qis | 61 | 1 | 2 | 0 | release_templates: .github/workflows/release.yml; historical_provenance: 5.15.0: Multiple matching packaged-source commits; release commit not uniquely established; historical_provenance: 5.18.0: Multiple matching packaged-source commits; release commit not uniquely established |
+| qis | 62 | 1 | 2 | 0 | release_templates: .github/workflows/release.yml; historical_provenance: 5.15.0: Multiple matching packaged-source commits; release commit not uniquely established; historical_provenance: 5.18.0: Multiple matching packaged-source commits; release commit not uniquely established |
 | factormodels | 18 | 1 | 0 | 0 | release_templates: .github/workflows/release.yml |
 | optimalportfolios | 54 | 1 | 5 | 0 | release_templates: .github/workflows/release.yml; historical_provenance: 6.21.1: Published settings.yaml differs from all checked repository candidates; provenance unresolved; historical_provenance: 6.21.2: Published settings.yaml differs from all checked repository candidates; provenance unresolved; historical_provenance: 6.21.3: Published settings.yaml differs from all checked repository candidates; provenance unresolved; historical_provenance: 6.21.4: Published settings.yaml differs from all checked repository candidates; provenance unresolved; historical_provenance: 7.1.0: Published settings.yaml differs from all checked repository candidates; provenance unresolved |
 | factorlasso | 38 | 1 | 0 | 0 | release_templates: .github/workflows/release.yml |

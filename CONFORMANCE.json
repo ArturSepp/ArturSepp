@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-23T12:19:52.095320+00:00",
+  "observed_at": "2026-12-24T12:28:41.320276+00:00",
   "mode": "online",
   "packages": [
     {
@@ -311,9 +311,14 @@
           "detail": "v6.4.1: matches published version"
         },
         {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v6.5.0: matches published version"
+        },
+        {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 6.4.1: published"
+          "detail": "main/source 6.5.0: published"
         },
         {
           "check": "pypi_metadata",
