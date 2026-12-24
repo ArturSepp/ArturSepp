@@ -1,0 +1,75 @@
+{
+  "observed": "2026-12-24",
+  "articles": [
+    {
+      "key": "liptonsepp2009",
+      "doi": "10.21314/JCR.2009.092",
+      "work": "W1864548409",
+      "year": 2009,
+      "subfield": "Finance",
+      "percentile": 0.99195289,
+      "fwci": 20.5501,
+      "top10": true
+    },
+    {
+      "key": "sepp2008",
+      "doi": "10.21314/JCF.2008.185",
+      "work": "W1909902729",
+      "year": 2008,
+      "subfield": "Finance",
+      "percentile": 0.98342169,
+      "fwci": 12.3108,
+      "top10": true
+    },
+    {
+      "key": "sepp2012",
+      "doi": "10.21314/JCF.2012.240",
+      "work": "W2144168138",
+      "year": 2012,
+      "subfield": "Finance",
+      "percentile": 0.95234583,
+      "fwci": 5.0289,
+      "top10": true
+    },
+    {
+      "key": "inglisliptonsavescusepp2008",
+      "doi": "10.4310/SII.2008.v1.n2.a1",
+      "work": "W2012892823",
+      "year": 2008,
+      "subfield": "Finance",
+      "percentile": 0.93889832,
+      "fwci": 4.1005,
+      "top10": true
+    },
+    {
+      "key": "sepp2012b",
+      "doi": "10.1080/14697688.2010.494613",
+      "work": "W2150615815",
+      "year": 2010,
+      "subfield": "Finance",
+      "percentile": 0.93243316,
+      "fwci": 3.8469,
+      "top10": true
+    },
+    {
+      "key": "lucicsepp2024",
+      "doi": "10.1080/14697688.2024.2364804",
+      "work": "W4400590793",
+      "year": 2024,
+      "subfield": "Finance",
+      "percentile": 0.92618398,
+      "fwci": 3.4708,
+      "top10": true
+    },
+    {
+      "key": "sepp2004",
+      "doi": "10.1142/S0219024904002402",
+      "work": "W2158363991",
+      "year": 2004,
+      "subfield": "Finance",
+      "percentile": 0.91722757,
+      "fwci": 3.0527,
+      "top10": true
+    }
+  ]
+}

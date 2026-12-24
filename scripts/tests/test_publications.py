@@ -369,6 +369,50 @@ class PublicationTests(unittest.TestCase):
         self.assertIn("Rates &lt; 1 &amp; volatility &lt;/script&gt;", html)
         self.assertIn(r"Rates \u003c 1 & volatility \u003c/script>", html)
 
+    def test_reviewed_openalex_badges_are_scoped_to_the_correct_article(self):
+        source = catalogue.SOURCE.read_text(encoding="utf-8")
+        entries = catalogue.read_entries(source)
+        badges = catalogue.reviewed_badges(entries, require_all=True)
+        site = catalogue.site_files(source, require_all=True)
+        page = site["publications/index.html"]
+        self.assertEqual(page.count('class="openalex-impact"'), len(badges))
+        self.assertEqual(source, site["publications/publications.bib"])
+        self.assertNotIn("openalex-impact", catalogue.render(source))
+        for key, _, _ in entries:
+            article = page.split(f'<article id="{key}"', 1)[1].split("</article>", 1)[0]
+            if key in badges:
+                self.assertIn(badges[key], article.split("</details>", 1)[1])
+            else:
+                self.assertNotIn("openalex-impact", article)
+
+    def test_openalex_review_checks_version_thresholds_and_peer_year(self):
+        rows = [("example", {"section": "Published", "doi": "10.1234/Example"}, "")]
+        item = {"key": "example", "doi": "10.1234/example", "work": "W123", "year": 2021,
+                "subfield": "Finance", "percentile": .9834, "fwci": 12.31, "top10": True}
+
+        def make(*items):
+            snapshot = {"observed": "2024-12-24", "articles": list(items)}
+            return catalogue.openalex_badges(rows, snapshot, require_all=True)["example"]
+
+        badge = make(item)
+        self.assertIn("Top 1.7% of 2021 Finance articles", badge)
+        self.assertIn("12.3× expected citations", badge)
+        self.assertIn("Provisional", badge)
+        self.assertIn("24 Dec 2024", badge)
+        self.assertIn("https://openalex.org/W123", badge)
+        self.assertNotIn("Provisional", make(dict(item, year=2020)))
+        self.assertIn("A &amp; B", make(dict(item, subfield="A & B")))
+        for change in ({"work": 'W123" onclick="'}, {"key": "other"}, {"doi": "10.1234/other"},
+                       {"top10": False}, {"percentile": .899999}, {"fwci": float("nan")},
+                       {"year": 2025}, {"unexpected": "data"}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                make({**item, **change})
+        with self.assertRaises(ValueError):
+            make(item, item)
+        rows[0][1]["section"] = "Working papers"
+        with self.assertRaises(ValueError):
+            make(item)
+
     def test_statcounter_is_optional_and_scoped_to_the_publications_page(self):
         source = catalogue.SOURCE.read_text(encoding="utf-8")
         with tempfile.TemporaryDirectory() as temp:

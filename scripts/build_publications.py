@@ -2,8 +2,9 @@
 
 import argparse
 import json
+import math
 import re
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from html import escape
 from pathlib import Path
 from string import Template
@@ -331,7 +332,61 @@ def search_text(key, data):
     return " ".join(filter(None, fields))
 
 
-def paper_html(key, data, block):
+def openalex_badges(rows, snapshot, *, require_all=False):
+    """Render the same reviewed, dated article comparisons on Pages and WordPress."""
+    if (not isinstance(snapshot, dict) or snapshot.keys() != {"observed", "articles"}
+            or not isinstance(snapshot["articles"], list)):
+        raise ValueError("Invalid OpenAlex review")
+    observed = date.fromisoformat(snapshot["observed"])
+    if observed > datetime.now(UTC).date():
+        raise ValueError("OpenAlex observation date is in the future")
+    stamp = f"{observed.day} {observed:%b %Y}"
+    papers = {key: data for key, data, _ in rows}
+    badges, works = {}, set()
+    fields = {"key", "doi", "work", "year", "subfield", "percentile", "fwci", "top10"}
+    for item in snapshot["articles"]:
+        if not isinstance(item, dict) or item.keys() != fields:
+            raise ValueError("Expected only public OpenAlex article fields")
+        key, work = item["key"], item["work"]
+        if key not in papers and not require_all:
+            continue  # Rendering an excerpt of the catalogue.
+        paper = papers.get(key)
+        if (not paper or paper["section"] != "Published" or not paper.get("doi")
+                or paper["doi"].casefold() != item["doi"].casefold()):
+            raise ValueError(f"{key}: review the journal DOI before displaying a badge")
+        if key in badges or work in works or not re.fullmatch(r"W[1-9]\d+", work):
+            raise ValueError(f"{key}: duplicate or invalid OpenAlex work")
+        works.add(work)
+        year, field = item["year"], item["subfield"]
+        rank, fwci = item["percentile"], item["fwci"]
+        if (type(year) is not int or not 1000 <= year <= observed.year
+                or not isinstance(field, str) or not field.strip()
+                or item["top10"] is not True or type(rank) not in (int, float) or not .9 <= rank <= 1
+                or type(fwci) not in (int, float) or not math.isfinite(fwci) or fwci <= 0):
+            raise ValueError(f"{key}: invalid or ineligible OpenAlex comparison")
+        top = max(0.1, 100 * (1 - rank))
+        provisional = " · Provisional" if observed.year <= year + 3 else ""
+        # WordPress uses classic HTML. Keep the badge self-contained on both sites.
+        badges[key] = (
+            '<div class="openalex-impact" style="margin-top: 0.35em;">'
+            f'<a href="https://openalex.org/{work}" target="_blank" rel="noopener" '
+            'style="background: #e5f4f0; color: #09584e; border-radius: 0.3em; '
+            'padding: 0.08em 0.4em; font-weight: 600;">'
+            f'Top {top:.1f}% of {year} {escape(field)} articles</a>'
+            f' · {fwci:.1f}× expected citations{provisional} · '
+            '<a href="https://help.openalex.org/data/works/citations/" target="_blank" rel="noopener" '
+            'title="Citations in the publication year and the following three years, compared with similar articles">'
+            f'OpenAlex</a>, {stamp}</div>'
+        )
+    return badges
+
+
+def reviewed_badges(rows, *, require_all=False):
+    snapshot = json.loads((TEMPLATES / "openalex.json").read_text(encoding="utf-8"))
+    return openalex_badges(rows, snapshot, require_all=require_all)
+
+
+def paper_html(key, data, block, badge=""):
     title = escape(plain(data["title"]))
     links = "\n      ".join(
         f'<a class="source" target="_blank" rel="noopener" href="{escape(url)}">{escape(label)}</a>'
@@ -363,14 +418,14 @@ def paper_html(key, data, block):
           <pre><code>{escape(block)}</code></pre>
         </div>
       </details>
-    </div>
+    </div>{badge}
   </div>
 </article>"""
 
 
-def section_html(label, rows):
+def section_html(label, rows, badges):
     anchor = section_id(label)
-    body = "\n".join(paper_html(*row) for row in rows)
+    body = "\n".join(paper_html(*row, badge=badges.get(row[0], "")) for row in rows)
     return f"""<section class="group" id="{anchor}" aria-labelledby="{anchor}-title">
   <h2 id="{anchor}-title">{label} <span>{len(rows)}</span></h2>
 {body}
@@ -443,10 +498,11 @@ def statcounter_assets(config):
     return notice, f"  <script>\n{script.rstrip()}\n  </script>\n"
 
 
-def site_files(source):
+def site_files(source, *, require_all=False):
     """Return the entire deployment. There are no runtime requests for citation data."""
     sections = group_entries(source)
     rows = [entry for group in sections.values() for entry in group]
+    badges = reviewed_badges(rows, require_all=require_all)
     years = sorted({d["year"] for _, d, _ in rows}, reverse=True)
     statuses = {"all": "All", **{section_id(label): label for label in SECTIONS}}
     # Use the last input change so --check is stable across midnight and rebuilds.
@@ -466,7 +522,7 @@ def site_files(source):
             for label, url in HEADER_LINKS
         ),
         years="".join(f'<option value="{year}">{year}</option>' for year in years),
-        papers="\n".join(section_html(label, group) for label, group in sections.items()),
+        papers="\n".join(section_html(label, group, badges) for label, group in sections.items()),
         schema=json.dumps(structured_data(rows), ensure_ascii=False).replace("<", r"\u003c"),
         styles=asset("style.css"), script=asset("search.js"),
     )
@@ -489,10 +545,15 @@ def site_files(source):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="verify Markdown and any existing site")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--check", action="store_true", help="verify Markdown and any existing site")
+    modes.add_argument("--wordpress-badges", action="store_true", help="print badge HTML by paper key as JSON")
     args = parser.parse_args()
     source = SOURCE.read_text(encoding="utf-8")
-    files = site_files(source)
+    if args.wordpress_badges:
+        print(json.dumps(reviewed_badges(read_entries(source), require_all=True)))
+        return
+    files = site_files(source, require_all=True)
     targets = {PAGE: render(source)}
     if SITE.is_symlink():
         parser.error("The deployment directory must not be a link")

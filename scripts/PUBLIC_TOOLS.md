@@ -78,6 +78,23 @@ JSON/Markdown report. Collection has read-only credentials; report writing is a 
 changes. Add `--apply` to update descriptions, homepages and the minimum topic set using an
 authenticated `gh` session. This does not change wikis, Discussions or remove existing topics.
 
+## OpenAlex citation badges
+
+The publications build generates a badge only for a published journal article with
+a matching BibTeX key and DOI in `scripts/templates/publications/openalex.json`.
+Review each OpenAlex work ID, DOI, peer year, subfield, percentile, top 10% flag
+and field-weighted citation impact (FWCI) before replacing the dated snapshot.
+Use the [OpenAlex definitions](https://help.openalex.org/data/works/citations/).
+The comparison year may differ from the issue year. The badge marks the window
+as provisional through the end of the third calendar year after publication.
+
+Run the publications build and checks as usual. Use
+`python scripts/build_publications.py --wordpress-badges` for the same HTML keyed
+by paper. On WordPress, update the badge after the paper's links and BibTeX
+disclosure and before the divider. Remove badges for articles leaving the
+reviewed set. The command prints JSON and makes no network requests or site
+edits. Citation metadata and the downloadable bibliography stay independent.
+
 ## Publications traffic
 
 The GitHub Pages catalogue has a separate Statcounter project configuration in
