@@ -1,4 +1,4 @@
-"""Check the opt-in paper-agent exception in the shared PowerShell policy."""
+"""Check project and per-paper exceptions in the shared PowerShell policy."""
 
 from pathlib import Path
 import shutil
@@ -10,8 +10,8 @@ class PaperAgentPolicyTests(unittest.TestCase):
     """Run the actual policy helper without inspecting other repositories."""
 
     @unittest.skipUnless(shutil.which("pwsh"), "PowerShell 7 is required")
-    def test_opt_in_is_limited_to_per_paper_agents(self):
-        """Accept nested agent records only for repositories that opt in."""
+    def test_project_root_and_per_paper_opt_in(self) -> None:
+        """Exclude projects everywhere and per-paper agents only with opt-in."""
         source = Path(__file__).resolve().parents[1] / "repo_governance/Test-PortfolioPolicy.ps1"
         escaped = str(source).replace("'", "''")
         script = f"""
@@ -25,6 +25,13 @@ $cases = @(
     @('papers/example/private/ROADMAP.md', $true, $false),
     @('papers/example/agents_old/ROADMAP.md', $true, $false),
     @('papers/example/ROADMAP.md', $true, $false),
+    @('papers/example/ROADMAP.md', $false, $false),
+    @('projects/example/ROADMAP.md', $true, $true),
+    @('projects/example/ROADMAP.md', $false, $true),
+    @('projects\\example\\agents\\ROADMAP.md', $true, $true),
+    @('projects\\example\\agents\\ROADMAP.md', $false, $true),
+    @('projects_old/ROADMAP.md', $true, $false),
+    @('projects_old/ROADMAP.md', $false, $false),
     @('agents/ROADMAP.md', $false, $true)
 )
 foreach ($case in $cases) {{

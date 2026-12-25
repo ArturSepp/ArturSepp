@@ -38,6 +38,9 @@ function Test-RelativePathExcluded {
     )
 
     $normalizedPath = $RelativePath.Replace('\', '/').Trim('/')
+    if ($normalizedPath -match '^projects(?:/|$)') {
+        return $true
+    }
     if ($PaperAgents -and $normalizedPath -match '(?i)^papers/[^/]+/agents(?:/|$)') {
         return $true
     }

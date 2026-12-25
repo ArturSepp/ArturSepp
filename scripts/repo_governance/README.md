@@ -127,6 +127,8 @@ outstanding checks so only the current revision needs a retry after reset.
 
 ## Retained roadmap exceptions
 
+The untracked private root `projects/` and its contents are outside the placement check.
+
 The six exact OP file paths in artifact_policy.roadmap_exclusions preserve existing
 workspace contracts reviewed on 15 October 2026:
 
