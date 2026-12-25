@@ -57,14 +57,14 @@ $registry = Get-Content -LiteralPath '{registry_path}' -Raw | ConvertFrom-Json
 $op = $registry.repositories | Where-Object name -eq 'OptimalPortfolios'
 $prefixes = @('agents', '.git') + @($op.artifact_policy.roadmap_exclusions | Where-Object {{ $_ }})
 $cases = @(
-    @('papers/equity_factors/ROADMAP_equity_factors.md', $true),
+    @('projects/equity_factors/ROADMAP_equity_factors.md', $true),
     @('papers/equity_factors/ROADMAP_unapproved.md', $false),
-    @('papers/factorlasso_slides_wbs_2026/presentations/roadmap.md', $true),
-    @('papers/factorlasso_slides_wbs_2026/presentations/slides_roadmap.md', $true),
+    @('projects/factorlasso_slides_wbs_2026/presentations/roadmap.md', $true),
+    @('projects/factorlasso_slides_wbs_2026/presentations/slides_roadmap.md', $true),
     @('papers/factorlasso_slides_wbs_2026/presentations/new_ROADMAP.md', $false),
-    @('papers/factorlasso_slides_wbs_2026/drafts/2026-09-27-before-figure-programme/presentations/roadmap.md', $true),
-    @('papers/factorlasso_slides_wbs_2026/drafts/2026-09-27-before-figure-programme/presentations/slides_roadmap.md', $true),
-    @('papers/factorlasso_slides_wbs_2026/drafts/2026-09-28-before-rebalance/presentations/slides_roadmap.md', $true),
+    @('projects/factorlasso_slides_wbs_2026/drafts/2026-09-27-before-figure-programme/presentations/roadmap.md', $true),
+    @('projects/factorlasso_slides_wbs_2026/drafts/2026-09-27-before-figure-programme/presentations/slides_roadmap.md', $true),
+    @('projects/factorlasso_slides_wbs_2026/drafts/2026-09-28-before-rebalance/presentations/slides_roadmap.md', $true),
     @('papers/factorlasso_slides_wbs_2026/drafts/new/presentations/roadmap.md', $false),
     @('papers/smart_diversification_joim_2026/private/ROADMAP_JOIM_draft2.md', $false),
     @('papers/other/presentations/roadmap.md', $false)

@@ -129,20 +129,11 @@ outstanding checks so only the current revision needs a retry after reset.
 
 The untracked private root `projects/` and its contents are outside the placement check.
 
-The six exact OP file paths in artifact_policy.roadmap_exclusions preserve existing
-workspace contracts reviewed on 15 October 2026:
-
-- papers/equity_factors/ROADMAP_equity_factors.md is the execution contract explicitly
-  required at that location by the study's local AGENTS.md.
-- The two WBS presentations/ roadmaps are referenced by the existing deck. Its local
-  AGENTS.md protects the presentation currently being edited by the user.
-- Three matching WBS roadmaps in the dated 27 and 28 September draft archives remain with
-  their self-contained historical decks, as required by papers/AGENTS.md.
-
-These are file-specific retention exceptions, not permission for new agent outputs in
-those folders. New paper working records belong in each paper's agents/. The policy
-regression test exercises the actual registry and rejects neighbouring new roadmaps,
-new draft folders and unrelated papers. No publication or ignore-rule exception is added.
+The OptimalPortfolios equity study and WBS slide workspaces now live under
+`projects/`, so their six roadmaps need no individual exceptions. The three
+retained OptimalPortfolios entries cover archived material under
+`papers/execution_portfolio_2026/`. New paper working records belong in the
+paper's `agents/` folder.
 
 The two exact FactorLasso exclusions under
 papers/exposure_budget_floor_2026/submission/Downloads retain imported roadmap source
