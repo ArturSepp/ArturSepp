@@ -1,61 +1,71 @@
 {
-  "observed_at": "2026-12-21T16:15:46.094202+00:00",
+  "observed_at": "2026-12-25T03:46:11.936099+00:00",
   "packages": {
     "qis": {
       "source": "https://pepy.tech/projects/qis",
-      "month": 24573,
-      "total": 278361
+      "month": 25449,
+      "total": 281836,
+      "month_days_reported": 29
     },
     "optimalportfolios": {
       "source": "https://pepy.tech/projects/optimalportfolios",
-      "month": 8539,
-      "total": 95582
+      "month": 8150,
+      "total": 96206,
+      "month_days_reported": 29
     },
     "factorlasso": {
       "source": "https://pepy.tech/projects/factorlasso",
-      "month": 7441,
-      "total": 58986
+      "month": 6992,
+      "total": 59630,
+      "month_days_reported": 29
     },
     "factormodels": {
       "source": "https://pepy.tech/projects/factormodels",
-      "month": 2530,
-      "total": 5969
+      "month": 2319,
+      "total": 6575,
+      "month_days_reported": 29
     },
     "stochvolmodels": {
       "source": "https://pepy.tech/projects/stochvolmodels",
-      "month": 3623,
-      "total": 39453
+      "month": 3533,
+      "total": 40133,
+      "month_days_reported": 29
     },
     "option-chain-analytics": {
       "source": "https://pepy.tech/projects/option-chain-analytics",
-      "month": 3486,
-      "total": 26252
+      "month": 4208,
+      "total": 27240,
+      "month_days_reported": 29
     },
     "vanilla-option-pricers": {
       "source": "https://pepy.tech/projects/vanilla-option-pricers",
-      "month": 3140,
-      "total": 17375
+      "month": 3713,
+      "total": 18585,
+      "month_days_reported": 29
     },
     "trendfollowing": {
       "source": "https://pepy.tech/projects/trendfollowing",
-      "month": 2958,
-      "total": 10944
+      "month": 3052,
+      "total": 11461,
+      "month_days_reported": 29
     },
     "goal-based-allocation": {
       "source": "https://pepy.tech/projects/goal-based-allocation",
-      "month": 685,
-      "total": 5278
+      "month": 1019,
+      "total": 5736,
+      "month_days_reported": 29
     },
     "privateassets": {
       "source": "https://pepy.tech/projects/privateassets",
-      "month": 921,
-      "total": 3483,
-      "month_days_reported": 29
+      "month": 1344,
+      "total": 3945,
+      "month_days_reported": 28
     },
     "bbg-fetch": {
       "source": "https://pepy.tech/projects/bbg-fetch",
-      "month": 2653,
-      "total": 46485
+      "month": 2617,
+      "total": 46607,
+      "month_days_reported": 29
     }
   }
 }
