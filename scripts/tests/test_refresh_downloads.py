@@ -28,7 +28,51 @@ PARTIAL = DASHBOARD.replace(
 ).replace(' title="22,338 downloads in the last 30 days"', '')
 
 
+DETAILS = """
+<dl>
+  <div><dt>All time<!-- --> </dt><dd>269,935</dd></div>
+  <div><dt>Last 30 days<!-- --> <span>Nov 25, 2026 – Dec 24, 2026 (29/30 days reported)</span></dt>
+    <dd>22,338</dd></div>
+  <div><dt>Last 7 days</dt><dd>5,974</dd></div>
+</dl>
+"""
+
+
 class DownloadTests(unittest.TestCase):
+    def test_incomplete_cards_use_exact_detail_rows_from_one_project(self):
+        for html in (
+            PARTIAL.replace(' title="269,935 downloads in total on PyPI"', ''),
+            PARTIAL.replace("last 30 days &middot; 29/30 reported", "recent downloads"),
+            PARTIAL[:PARTIAL.index("<dl>")],
+        ):
+            with self.subTest(html=html):
+                self.assertEqual(downloads.parse_counts(html + DETAILS, "qis"), {
+                    "month": 22338, "total": 269935, "month_days_reported": 29,
+                })
+        complete = DETAILS.replace(" (29/30 days reported)", "")
+        self.assertEqual(downloads.parse_counts(DASHBOARD.split("<dl>")[0] + complete, "qis"),
+                         {"month": 22338, "total": 269935})
+
+    def test_detail_fallback_rejects_ambiguous_or_inconsistent_counts(self):
+        partial = PARTIAL.replace(' title="269,935 downloads in total on PyPI"', '')
+        for html in (
+            partial.replace("/qis", "/other") + DETAILS,
+            partial + DETAILS.replace("22,338", "22,339"),
+            partial + DETAILS.replace("269,935", "269,936"),
+            PARTIAL.replace('<data value="269935">269.94k</data>', '') +
+            DETAILS.replace("269,935", "269,936"),
+            partial + DETAILS.replace("269,935", "269.94k"),
+            partial + DETAILS.replace("269,935", "10,000"),
+            partial + DETAILS.replace("29/30", "28/30"),
+            partial + DETAILS.replace("29/30", "31/30"),
+            partial + DETAILS.replace("Last 30 days", "Last 7 days"),
+            partial + DETAILS.replace("</div>", "</div></dl><dl>", 1),
+            partial + DETAILS + DETAILS,
+            partial + f"<script>{DETAILS}</script>",
+        ):
+            with self.subTest(html=html), self.assertRaises(ValueError):
+                downloads.parse_counts(html, "qis")
+
     def test_partial_reporting_uses_exact_month_and_preserves_coverage(self):
         for days in (27, 29, 30):
             html = PARTIAL.replace("29/30", f"{days}/30")
