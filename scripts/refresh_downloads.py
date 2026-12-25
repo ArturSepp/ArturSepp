@@ -21,6 +21,11 @@ from workflow_support import retry_read
 
 INTEGER = r"([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)"
 MONTH_LABEL = re.compile(r"(?:in the )?last 30 days(?: · ([0-9]|[12][0-9]|30)/30 reported)?")
+DETAIL_DATE = r"[A-Z][a-z]{2} [0-9]{1,2}, [0-9]{4}"
+DETAIL_MONTH = re.compile(
+    rf"Last 30 days {DETAIL_DATE} – {DETAIL_DATE}"
+    r"(?: \(([0-9]|[12][0-9]|30)/30 days reported\))?"
+)
 
 
 class PepyDashboard(HTMLParser):
@@ -33,7 +38,11 @@ class PepyDashboard(HTMLParser):
         self.hidden = 0
         self.canonical_urls = []
         self.label_start = None
-        self.month_label = None
+        self.label = None
+        self.value_start = None
+        self.rows = None
+        self.detail_tables = []
+        self.card_values = []
         self.month_days_reported = None
         self.stat = None
         self.counts = {}
@@ -45,13 +54,16 @@ class PepyDashboard(HTMLParser):
             attributes = dict(attrs)
             if attributes.get("rel") == "canonical":
                 self.canonical_urls.append(attributes.get("href"))
+        elif tag == "dl":
+            self.rows = []
         elif tag == "dt":
             self.label_start = len(self.parts)
-            self.month_label = None
+            self.label = None
         elif tag == "dd":
             # Pepy can omit the tooltip on days with incomplete reporting.
             # Use the adjacent term, never the order of the dashboard cards.
-            month, self.month_label = self.month_label, None
+            self.value_start = len(self.parts)
+            month = MONTH_LABEL.fullmatch(self.label or "")
             title = dict(attrs).get("title")
             tooltip = re.fullmatch(
                 rf"{INTEGER} downloads in (total on PyPI|the last 30 days)",
@@ -67,25 +79,60 @@ class PepyDashboard(HTMLParser):
             elif tooltip:
                 key = "total" if tooltip[2] == "total on PyPI" else "month"
                 self.stat = (key, tooltip[1])
-        elif tag == "data" and self.stat:
-            key, number = self.stat
+            if tooltip:
+                self.card_values.append((self.stat[0], int(tooltip[1].replace(",", ""))))
+        elif tag == "data" and (self.stat or self.label == "downloads, all time"):
+            # A total without its tooltip can corroborate a breakdown, never replace it.
+            key, number = self.stat or ("total", None)
             value = dict(attrs).get("value") or ""
             if (key in self.counts or not re.fullmatch(r"[0-9]+", value)
                     or (number is not None and value != number.replace(",", ""))):
                 raise ValueError(f"{self.slug}: duplicate or inconsistent Pepy {key} downloads")
-            self.counts[key] = int(value)
+            self.card_values.append((key, int(value)))
+            if self.stat:
+                self.counts[key] = int(value)
 
     def handle_endtag(self, tag):
         if tag in {"script", "style"}:
             self.hidden -= 1
         elif tag == "dt" and self.label_start is not None:
-            label = " ".join("".join(self.parts[self.label_start:]).split())
-            self.month_label = MONTH_LABEL.fullmatch(label)
+            self.label = " ".join("".join(self.parts[self.label_start:]).split())
             self.label_start = None
-        elif tag in {"div", "dl"}:
-            self.month_label = None
         elif tag == "dd":
-            self.stat = None
+            if self.rows is not None and self.label and self.value_start is not None:
+                value = "".join(self.parts[self.value_start:]).strip()
+                self.rows.append((self.label, value))
+            self.label = self.value_start = self.stat = None
+        elif tag in {"div", "dl"}:
+            self.label = None
+            if tag == "dl" and self.rows is not None:
+                if any(label == "All time" for label, _ in self.rows):
+                    self.detail_tables.append(self.rows)
+                self.rows = None
+
+    def recover_counts(self):
+        """Use one complete, dated breakdown when the summary cards are incomplete."""
+        if len(self.detail_tables) != 1:
+            raise ValueError(f"{self.slug}: expected one Pepy download breakdown")
+        details = {}
+        for label, value in self.detail_tables[0]:
+            period = DETAIL_MONTH.fullmatch(label)
+            if not period and label != "All time":
+                continue
+            key = "month" if period else "total"
+            if key in details or not re.fullmatch(INTEGER, value):
+                raise ValueError(f"{self.slug}: duplicate or invalid Pepy {key} detail")
+            details[key] = int(value.replace(",", ""))
+            if period and period[1] is not None:
+                days = int(period[1])
+                if self.month_days_reported not in (None, days):
+                    raise ValueError(f"{self.slug}: conflicting Pepy reporting days")
+                self.month_days_reported = days
+        if details.keys() != {"month", "total"}:
+            raise ValueError(f"{self.slug}: incomplete Pepy download breakdown")
+        if any(details[key] != count for key, count in self.card_values):
+            raise ValueError(f"{self.slug}: conflicting Pepy download counts")
+        self.counts = details
 
     def handle_data(self, data):
         if not self.hidden:
@@ -108,11 +155,11 @@ def parse_counts(html: str, slug: str) -> dict:
     parser = PepyDashboard(slug)
     parser.feed(html)
     parser.close()
-    if parser.counts:
+    if parser.counts or parser.detail_tables:
         if parser.canonical_urls != [f"https://pepy.tech/projects/{slug}"]:
             raise ValueError(f"{slug}: expected the requested Pepy project")
         if parser.counts.keys() != {"month", "total"}:
-            raise ValueError(f"{slug}: incomplete Pepy download summary")
+            parser.recover_counts()
         counts = {"month": parser.counts["month"], "total": parser.counts["total"]}
         if parser.month_days_reported is not None:
             counts["month_days_reported"] = parser.month_days_reported
