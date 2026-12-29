@@ -120,9 +120,58 @@ def render_guard(content: str, module: str, timezone: str | None) -> str:
     return content
 
 
+QIS_FULL_CI = r'''  full-ci:
+    needs: validate
+    if: needs.validate.outputs.sha != ''
+    uses: ./.github/workflows/ci.yml
+    with:
+      profile: full
+      revision: ${{ needs.validate.outputs.sha }}
+'''
+
+QIS_CI_GATE = (
+    " && needs.full-ci.result == 'success' && needs.validate.outputs.sha != ''"
+    " && needs.full-ci.outputs.verified_sha == needs.validate.outputs.sha"
+)
+
+
+def qis_release_ci(content: str) -> str:
+    """Bind publication and optional release pages to the exact guarded QIS revision."""
+    # Retain the reviewed QIS pin and docs interpreter on older shared templates.
+    content = content.replace(
+        "astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0",
+        "astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2",
+    )
+    docs = "      - name: Build the tagged documentation with warnings as errors\n"
+    content = content.replace(
+        docs + "        run: |",
+        docs + '        env:\n          UV_PYTHON: "3.13"\n'
+        '          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/release-docs-env\n'
+        '        run: |',
+    )
+    replacements = {
+        "  publish:\n    needs: validate\n": (
+            QIS_FULL_CI + "  publish:\n    needs: [validate, full-ci]\n"
+        ),
+        "    if: needs.validate.outputs.publish == 'true'\n": (
+            "    if: needs.validate.outputs.publish == 'true'" + QIS_CI_GATE + "\n"
+        ),
+        "    needs: [validate, publish]\n": "    needs: [validate, full-ci, publish]\n",
+        "inputs.github_release && needs.validate.result == 'success'": (
+            "inputs.github_release && needs.validate.result == 'success'" + QIS_CI_GATE
+        ),
+    }
+    for anchor, replacement in replacements.items():
+        if content.count(anchor) != 1:
+            raise ValueError(f"Unexpected QIS release template at {anchor!r}")
+        content = content.replace(anchor, replacement, 1)
+    return content
+
+
 def render_workflow(content: str, module: str) -> str:
     """Keep package checks that are already required by the live release workflows."""
     if module == "qis":
+        content = qis_release_ci(content)
         content = content.replace("    timeout-minutes: 45\n", QIS_TIMEOUT)
         step = "      - name: Run the tagged source test suite\n"
         content = content.replace(step, QIS_LOCK_CHECK + step)
