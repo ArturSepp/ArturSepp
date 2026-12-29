@@ -56,7 +56,7 @@ SOURCE = """% aliases: sepp2026convexity
   year = {2022},
   volume = {2022},
   number = {121},
-  pages = {70--84},
+  pages = {74--88},
   doi = {10.1234/example},
   url = {https://example.org/barriers}
 }
@@ -331,12 +331,12 @@ class ProseTest(unittest.TestCase):
 
     def test_prose_identifiers_and_pages(self):
         row = CATALOGUE.entries[BARRIER]
-        text = f"Lipton and Sepp (2022). {row['title']}. Wilmott 2022(121), 70–84. DOI {row['doi']}."
+        text = f"Lipton and Sepp (2022). {row['title']}. Wilmott 2022(121), 74–88. DOI {row['doi']}."
         self.assertFalse(errors(inspect(text, "docs/intro.md")))
         self.assertIn(
             "DOI", errors(inspect(text.replace(row["doi"], "10.1234/wrong"), "docs/intro.md"))
         )
-        self.assertIn("pages", errors(inspect(text.replace("70–84", "70–88"), "docs/intro.md")))
+        self.assertIn("pages", errors(inspect(text.replace("74–88", "74–89"), "docs/intro.md")))
 
     def test_source_links_and_article_numbers(self):
         text = "Lipton and Sepp (2022). A Study of Barrier Options. Wilmott (2022). "

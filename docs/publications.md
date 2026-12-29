@@ -310,7 +310,7 @@ Risk, September, 1–6<br>
 
 **[Toward an efficient hybrid method for pricing barrier options on assets with stochastic volatility](https://doi.org/10.54946/wilm.11053)** · [2022](#liptonsepp2022)<br>
 Lipton, A. and Sepp, A.<br>
-Wilmott, 2022(121), 70–84<br>
+Wilmott, 2022(121), 74–88<br>
 [Publisher](https://doi.org/10.54946/wilm.11053) · [SSRN preprint](https://ssrn.com/abstract=4035813) · [arXiv preprint](https://arxiv.org/abs/2202.07849) · [Replication code](https://github.com/ArturSepp/StochVolModels/tree/main/papers/barrier_options_sv_wilmott_2022)
 
 <details>
@@ -327,7 +327,7 @@ Wilmott, 2022(121), 70–84<br>
   month   = {September},
   volume  = {2022},
   number  = {121},
-  pages   = {70--84},
+  pages   = {74--88},
   doi     = {10.54946/wilm.11053},
   url     = {https://doi.org/10.54946/wilm.11053}
 }
