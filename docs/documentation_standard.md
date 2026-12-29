@@ -265,6 +265,10 @@ unambiguous older OSS keys, separated by spaces. Match ambiguous keys by title a
   Keep either identifier separate from the journal article's DOI.
 - On publication, remove the forthcoming note and verify the final author order,
   title, issue year and pagination. Use `doi` for the publication DOI when available.
+  For an online-first article with a supplement, use the online publication year and
+  keep its existing key. Use `% supplement: https://ssrn.com/abstract=6785958` above
+  the entry and `note = {Published online 24 December 2026. Supplement DOI 10.2139/ssrn.6785958}`.
+  Keep the publisher link in `url` and leave unassigned issue details blank.
 
 Use a direct publisher link in `url`. If no stable publisher page is available,
 use the exact `https://doi.org/...` link for the publication DOI, then fall back to

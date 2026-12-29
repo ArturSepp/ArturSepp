@@ -49,6 +49,9 @@ def validate_source(key, data, kind):
         raise ValueError(f"{key}: use the exact publication DOI as a publisher fallback")
     note = data.get("note", "")
     pending = re.fullmatch(rf"Forthcoming(?:\. (Preprint|Supplement) DOI ({DOI}))?", note)
+    online = re.fullmatch(rf"Published online \d{{1,2}} [A-Za-z]+ (\d{{4}})\. Supplement DOI ({DOI})", note)
+    if "supplement" in data and not online:
+        raise ValueError(f"{key}: expected a published supplement note")
     if kind == "unpublished":
         if note != "Working paper" or data.keys() & {"journal", "volume", "number", "pages"}:
             raise ValueError(f"{key}: use the Working paper note without journal details")
@@ -56,7 +59,11 @@ def validate_source(key, data, kind):
     else:
         if "journal" not in data:
             raise ValueError(f"{key}: missing journal")
-        if note and not pending and not re.fullmatch(r"Issue \d+", note):
+        if online:
+            if not data.get("doi") or not data.get("supplement") or online[1] != data["year"]:
+                raise ValueError(f"{key}: check the publication DOI, year and supplement link")
+            data["supplementdoi"] = online[2]
+        elif note and not pending and not re.fullmatch(r"Issue \d+", note):
             raise ValueError(f"{key}: unsupported publication note {note!r}")
         data["section"] = "Forthcoming" if pending else "Published"
         if pending and pending[1]:
@@ -71,6 +78,7 @@ def validate_source(key, data, kind):
         raise ValueError(f"{key}: publisher URL and DOI disagree")
     identifier = data.get("supplementdoi") or data.get("preprintdoi") or (doi if kind == "unpublished" else "")
     if identifier:
+        url = urlsplit(data.get("supplement", data["url"]))
         if url.hostname == "ssrn.com" and url.path.startswith("/abstract="):
             expected = "10.2139/ssrn." + url.path.split("=")[1]
         elif url.hostname == "arxiv.org" and url.path.startswith("/abs/"):
@@ -105,9 +113,9 @@ def read_annotations(block):
         elif name == "arxiv":
             if not re.fullmatch(r"https://arxiv\.org/abs/\d{4}\.\d{4,5}", value):
                 raise ValueError(f"Expected an arXiv preprint: {line}")
-        elif name == "preprint":
+        elif name in {"preprint", "supplement"}:
             if not re.fullmatch(r"https://(?:ssrn\.com/abstract=\d+|arxiv\.org/abs/\d{4}\.\d{4,5})", value):
-                raise ValueError(f"Expected an SSRN or arXiv preprint: {line}")
+                raise ValueError(f"Expected an SSRN or arXiv {name}: {line}")
         elif name in CODE_LABELS:
             if fields.keys() & CODE_LABELS.keys() or not re.fullmatch(
                     r"https://github\.com/ArturSepp/[\w.-]+(?:/tree/(?:main|[0-9a-f]{40})/[\w./-]+)?", value):
@@ -123,7 +131,7 @@ def read_annotations(block):
 def preprint_links(data):
     """Return linked manuscripts or supplements, with one link per server."""
     versions = {}
-    for field in ("url", "preprint", "arxiv"):
+    for field in ("url", "preprint", "arxiv", "supplement"):
         if field not in data:
             continue
         host = urlsplit(data[field]).hostname
@@ -133,7 +141,7 @@ def preprint_links(data):
             versions[host] = data[field]
     for host, label in PREPRINT_HOSTS.items():
         if host in versions:
-            supplement = "supplementdoi" in data and versions[host] == data["url"]
+            supplement = "supplementdoi" in data and versions[host] == data.get("supplement", data["url"])
             yield label + (" supplement" if supplement else " preprint"), versions[host]
 
 
@@ -172,6 +180,7 @@ def read_entries(source):
             raise ValueError(f"{key}: use a four-digit year")
         if "number" in data and "volume" not in data:
             raise ValueError(f"{key}: use note for a standalone issue number")
+        data.update(annotations)
         validate_source(key, data, kind)
         for name in ("doi", "preprintdoi", "supplementdoi"):
             if name in data:
@@ -183,7 +192,6 @@ def read_entries(source):
         title = plain(data["title"]).casefold()
         if key in keys or title in titles or url.casefold() in urls:
             raise ValueError(f"{key}: duplicate key, title or source URL")
-        data.update(annotations)
         for _, preprint in preprint_links(data):
             if preprint.casefold() in urls:
                 raise ValueError(f"{key}: duplicate preprint URL")

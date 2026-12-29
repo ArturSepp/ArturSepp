@@ -155,7 +155,7 @@ class Catalogue:
                 self.titles.setdefault(words(prefix), key)
             if title.startswith("the "):
                 self.titles.setdefault(title[4:], key)
-            for name in ("url", "preprint", "arxiv"):
+            for name in ("url", "preprint", "arxiv", "supplement"):
                 if name in row:
                     self.ids[address(row[name])] = key
             for name in ("doi", "preprintdoi", "supplementdoi"):
@@ -523,7 +523,7 @@ class Catalogue:
                 allowed.add("10.48550/arxiv." + url.split("/")[-1])
         if "supplementdoi" in row and re.search(r"\b(?:SSRN|arXiv) preprint\b", text, re.IGNORECASE):
             result.report(line, key, "source type", "preprint", "supplement")
-        known = {address(row[f]) for f in ("url", "preprint", "arxiv") if f in row}
+        known = {address(row[f]) for f in ("url", "preprint", "arxiv", "supplement") if f in row}
         for url in re.findall(r"https?://[^\s)>\]]+", text):
             link = address(url.rstrip(".,;"))
             if link in known:

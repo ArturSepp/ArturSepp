@@ -81,8 +81,8 @@ class PublicationTests(unittest.TestCase):
         self.assertIn(catalogue.SITE_URL, markdown)
         keys = re.findall(r'<a name="([^"]+)"></a>\n\n\*\*[^\n]+\*\* · \[\d{4}\]', markdown)
         self.assertEqual(re.findall(r'<article id="([^"]+)"', site), keys)
-        blocks = [unescape(text) for text in re.findall(r"<pre><code>(.*?)</code></pre>", site, re.S)]
-        self.assertEqual(blocks, re.findall(r"```bibtex\n(.*?)\n```", markdown, re.S))
+        blocks = [unescape(text) for text in re.findall(r"<pre><code>(.*?)</code></pre>", site, re.DOTALL)]
+        self.assertEqual(blocks, re.findall(r"```bibtex\n(.*?)\n```", markdown, re.DOTALL))
         self.assertEqual(len(blocks), len(keys))
         records = {k: d for k, d, _ in catalogue.read_entries(source)}
         schema = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', site)[1])
@@ -189,6 +189,34 @@ class PublicationTests(unittest.TestCase):
         )
         published = re.sub(r'  doi +.*\n', '', published)
         self.assertEqual(catalogue.group_entries(published)["Published"][0][0], key)
+
+    def test_online_article_keeps_its_supplement_separate(self):
+        source = """% supplement: https://ssrn.com/abstract=1234567
+@article{test2027,
+  title = {Example},
+  author = {Sepp, Artur},
+  year = {2026},
+  journal = {Example Journal},
+  doi = {10.1234/example},
+  note = {Published online 24 December 2026. Supplement DOI 10.2139/ssrn.1234567},
+  url = {https://example.org/article}
+}"""
+        key, data, block = catalogue.read_entries(source)[0]
+        self.assertEqual((key, data["section"]), ("test2027", "Published"))
+        self.assertEqual(catalogue.primary_url(data), "https://doi.org/10.1234/example")
+        self.assertEqual(list(catalogue.source_links(data)), [
+            ("Publisher", "https://example.org/article"),
+            ("SSRN supplement", "https://ssrn.com/abstract=1234567"),
+        ])
+        for page in (catalogue.render(source), catalogue.paper_html(key, data, block)):
+            self.assertIn("SSRN supplement", page)
+            self.assertNotIn("SSRN preprint", page)
+            self.assertIn("10.1234/example", page)
+        for invalid in (source.split("\n", 1)[1], source.replace("=1234567", "=7654321"),
+                        source.replace("December 2026", "December 2027"),
+                        source.replace("  doi = {10.1234/example},\n", "")):
+            with self.assertRaises(ValueError):
+                catalogue.read_entries(invalid)
 
     def test_online_supplement_is_distinct_from_preprint_and_article(self):
         source = """@article{examplekey,
