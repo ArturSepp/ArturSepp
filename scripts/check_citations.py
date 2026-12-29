@@ -19,6 +19,9 @@ from citation_checks import Catalogue, Result
 from workflow_support import DELAYS, backoff, permanent_git_error
 
 REGISTRY = Path(__file__).with_name("public_registry.json")
+CFF_EXCLUSIONS = json.loads(
+    REGISTRY.with_name("citation_exclusions.json").read_text(encoding="utf8")
+)
 PROFILE = "ArturSepp"
 FORK = "awesome-quant"
 ENTRY = re.compile(r"(?im)^[ \t]*@([a-z]+)\s*\{\s*([^,\s{}]+)\s*,")
@@ -123,16 +126,58 @@ class CffLoader(yaml.SafeLoader):
         return mapping
 
 
+def reviewed_reference(catalogue, result, item):
+    """Only an exact CFF reference at the reviewed location can leave the advisory queue."""
+    for rule in CFF_EXCLUSIONS:
+        if (result.repo, result.path) != (rule["repository"], rule["path"]):
+            continue
+        reference = rule["reference"]
+        if item.get("title") != reference["title"]:
+            continue
+        if catalogue.identify("", item):
+            return False
+        # Discard only the source positions inserted by CffLoader. Extra fields,
+        # including a newly assigned DOI or public URL, must trigger another review.
+        record = {k: v for k, v in item.items() if k != "_line"}
+        record["authors"] = [
+            {k: v for k, v in author.items() if k != "_line"} for author in item.get("authors", [])
+        ]
+        if record != reference or any(
+            ex["title"] == item["title"] for ex in result.reviewed_exclusions
+        ):
+            result.report(
+                item["_line"],
+                "unmatched",
+                "reviewed reference",
+                item["title"],
+                "Review changed or repeated reference",
+                level="review",
+            )
+        else:
+            result.reviewed_exclusions.append(
+                {
+                    "path": result.path,
+                    "line": item["_line"],
+                    "title": item["title"],
+                    "reason": rule["reason"],
+                }
+            )
+        return True
+    return False
+
+
 def cff(catalogue, result, text):
     data = yaml.load(text, Loader=CffLoader)
     if not isinstance(data, dict) or "cff-version" not in data:
         raise ValueError("expected CITATION.cff metadata")
-    records = list(data.get("references", []))
+    records = [(item, False) for item in data.get("references", [])]
     if "preferred-citation" in data:
-        records.append(data["preferred-citation"])
-    for item in records:
+        records.append((data["preferred-citation"], True))
+    for item, preferred in records:
         if not isinstance(item, dict):
             raise TypeError("invalid CFF reference")
+        if not preferred and reviewed_reference(catalogue, result, item):
+            continue
         if item.get("type") in {"software", "dataset"}:
             continue
         values = {k: str(v) for k, v in item.items()}
@@ -386,10 +431,14 @@ def summarize(report):
     for repo in report["repositories"]:
         issues = repo["findings"]
         totals.update(item["level"] for item in issues)
+        exclusions = repo.get("reviewed_exclusions", [])
+        totals["excluded"] += len(exclusions)
         print(
             f"{repo['repository']}: {repo['files']} files, {len(repo['keys'])} catalogue papers, "
             f"{sum(repo['checks'].values())} checks"
         )
+        for ex in exclusions:
+            print(f"  excluded {repo['repository']}/{ex['path']}:{ex['line']} {ex['title']}")
         for i in issues:
             print(
                 f"  {i['level']} {repo['repository']}/{i['path']}:{i['line']} "
@@ -398,7 +447,8 @@ def summarize(report):
     print(
         f"{len(report['repositories'])} repositories, {report['catalogue_size']} papers, "
         f"{totals['error']} errors, {totals['review']} for review, "
-        f"{totals['incomplete']} incomplete scans"
+        f"{totals['incomplete']} incomplete scan{'s' if totals['incomplete'] != 1 else ''}, "
+        f"{totals['excluded']} reviewed exclusion{'s' if totals['excluded'] != 1 else ''}"
     )
     return 2 if totals["incomplete"] else int(bool(totals["error"]))
 
@@ -456,6 +506,14 @@ def markdown(report):
     def safe(value):
         return chr(96) + str(value).replace(chr(96), "'").replace("|", "∣").replace("\n", " ") + chr(96)
 
+    def location(repo, item):
+        name, rev = repo["repository"], repo["revision"]
+        place = safe(f"{name}/{item['path']}:{item['line']}")
+        if item["path"] and re.fullmatch(r"[0-9a-f]{40}", rev):
+            path = quote(item["path"], safe="/")
+            return f"[{place}](https://github.com/{PROFILE}/{name}/blob/{rev}/{path}#L{item['line']})"
+        return place
+
     for level, label in [
         ("incomplete", "Incomplete scans"),
         ("error", "Corrections needed"),
@@ -474,13 +532,17 @@ def markdown(report):
         for r, f in findings:
             if f["level"] != level:
                 continue
-            name, rev = r["repository"], r["revision"]
-            place = safe(f"{name}/{f['path']}:{f['line']}")
-            if f["path"] and re.fullmatch(r"[0-9a-f]{40}", rev):
-                path = quote(f["path"], safe="/")
-                place = f"[{place}](https://github.com/{PROFILE}/{name}/blob/{rev}/{path}#L{f['line']})"
+            place = location(r, f)
             parts = [place, *(safe(f[col]) for col in ("key", "field", "found", "expected"))]
             lines.append("| " + " | ".join(parts) + " |")
+        lines.append("")
+    excluded = [(r, ex) for r in repos for ex in r.get("reviewed_exclusions", [])]
+    if excluded:
+        lines.extend(
+            ["## Reviewed exclusions", "", "| Location | Reference | Reason |", "|---|---|---|"]
+        )
+        for repo, item in excluded:
+            lines.append(f"| {location(repo, item)} | {safe(item['title'])} | {safe(item['reason'])} |")
         lines.append("")
     lines.append("Master SHA-256 " + safe(report["source_sha256"]))
     return "\n".join(lines) + "\n"

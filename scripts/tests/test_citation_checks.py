@@ -288,6 +288,78 @@ class StructuredTest(unittest.TestCase):
         del rec["doi"]
         self.assertIn("doi", errors(inspect(yaml.safe_dump(data), "CITATION.cff")))
 
+    @staticmethod
+    def exposure_rule():
+        rules = json.loads((SCRIPTS / "citation_exclusions.json").read_text(encoding="utf8"))
+        title = "Exposure-budget floors for factor loadings under correlated factors"
+        return next(rule for rule in rules if rule["reference"]["title"] == title)
+
+    def test_reviewed_reference_is_separate_from_catalogue_and_advisories(self):
+        record = self.exposure_rule()
+        ref = record["reference"]
+        data = {"cff-version": "1.2.0", "references": [ref]}
+        result = inspect(yaml.safe_dump(data), "CITATION.cff", "factorlasso")
+        self.assertFalse(result.findings)
+        self.assertFalse(result.keys)
+        self.assertFalse(result.checks)
+        result.revision = "a" * 40
+        row = result.export()
+        [excluded] = row["reviewed_exclusions"]
+        self.assertEqual(excluded["title"], ref["title"])
+        report = {
+            "mode": "github",
+            "repositories": [row],
+            "catalogue_size": 1,
+            "source_sha256": "f" * 64,
+        }
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(audit.summarize(report), 0)
+        self.assertIn("1 reviewed exclusion", out.getvalue())
+        md = audit.markdown(report)
+        self.assertIn("0 advisory items", md)
+        self.assertIn("Reviewed exclusions", md)
+        self.assertIn("CITATION.cff#L" + str(excluded["line"]), md)
+        self.assertIn(record["reason"], md)
+
+    def test_exposure_exclusion_requires_an_exact_reference(self):
+        ref = self.exposure_rule()["reference"]
+
+        def check(item, repo="factorlasso", path="CITATION.cff", preferred=False):
+            key = "preferred-citation" if preferred else "references"
+            text = yaml.safe_dump({"cff-version": "1.2.0", key: item if preferred else [item]})
+            result = inspect(text, path, repo)
+            self.assertFalse(result.reviewed_exclusions)
+            self.assertEqual([f["level"] for f in result.findings], ["review"])
+
+        check(ref, repo="FactorModels")
+        check(ref, path="nested/CITATION.cff")
+        check(ref, preferred=True)
+        for change in (
+            {"authors": [{"family-names": "Someone", "given-names": "Else"}]},
+            {"type": "article"},
+            {"year": 2027},
+            {"title": "Another working paper"},
+            {"notes": "Accepted"},
+            {"doi": "10.1234/new"},
+            {"url": "https://example.org/new"},
+        ):
+            with self.subTest(change=change):
+                check(dict(ref, **change))
+
+        # A second copy must be reviewed, even if it matches the first.
+        data = {"cff-version": "1.2.0", "references": [ref, dict(ref)]}
+        result = inspect(yaml.safe_dump(data), "CITATION.cff", "factorlasso")
+        self.assertEqual(len(result.reviewed_exclusions), 1)
+        self.assertEqual([f["level"] for f in result.findings], ["review"])
+
+        # A later entry in the master always takes precedence over an old exclusion.
+        catalogue = Catalogue(SOURCE.replace("An Example of Allocation", ref["title"]))
+        data = {"cff-version": "1.2.0", "references": [ref]}
+        result = inspect(yaml.safe_dump(data), "CITATION.cff", "factorlasso", catalogue)
+        self.assertEqual(result.checks["CFF"], 1)
+        self.assertFalse(result.reviewed_exclusions)
+        self.assertIn("type", errors(result))
+
     def test_cff_duplicate_field(self):
         with self.assertRaisesRegex(ValueError, "duplicate CFF"):
             inspect("cff-version: 1.2.0\nx: 1\nx: 2", "CITATION.cff")
@@ -480,6 +552,7 @@ class RunnerTest(unittest.TestCase):
         self.assertEqual(doc["permissions"], {"contents": "read"})
         self.assertEqual(set(doc["on"]), {"schedule", "workflow_dispatch", "push"})
         self.assertIn("publications.bib", doc["on"]["push"]["paths"])
+        self.assertIn("scripts/citation_exclusions.json", doc["on"]["push"]["paths"])
         self.assertTrue(
             any("--source github" in s.get("run", "") for s in doc["jobs"]["validate"]["steps"])
         )

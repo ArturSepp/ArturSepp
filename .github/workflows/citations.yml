@@ -11,6 +11,7 @@ on:
       - "docs/publications.md"
       - "scripts/build_publications.py"
       - "scripts/citation_checks.py"
+      - "scripts/citation_exclusions.json"
       - "scripts/check_citations.py"
       - "scripts/tests/test_citation_checks.py"
       - "scripts/public_registry.json"

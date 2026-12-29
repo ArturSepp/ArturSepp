@@ -149,6 +149,11 @@ $interpreter = 'C:\Python\ArturSepp312\Scripts\python.exe'
 - **Exit 0** means all requested scans completed with no blocking discrepancies. Review
   advisories separately. They cover omitted details in prose and unmatched research records,
   including revisions that may be intentionally outside the catalogue.
+- **Reviewed exclusions** appear separately in the console, JSON and Markdown reports. Each
+  entry in [citation_exclusions.json](citation_exclusions.json) covers one exact CFF reference
+  in one repository and file. A changed record, a new public link or a repeated reference
+  requires review. Preferred citations and matches in `publications.bib` always follow the
+  normal checks. Remove the exclusion when the work enters the catalogue.
 - **Exit 1** indicates a discrepancy or malformed citation source. Check the reported file,
   line, master key, observed value and expected value. For prose the line marks the start of
   the passage. For notebooks it refers to the combined cell sources. When fixing a reference,

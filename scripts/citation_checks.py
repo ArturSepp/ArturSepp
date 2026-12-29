@@ -77,6 +77,7 @@ class Result:
     keys: set = field(default_factory=set)
     findings: list = field(default_factory=list)
     path: str = ""
+    reviewed_exclusions: list = field(default_factory=list)
 
     def checked(self, kind, key):
         self.checks[kind] += 1
@@ -106,6 +107,7 @@ class Result:
             "checks": dict(self.checks),
             "keys": sorted(self.keys),
             "findings": self.findings,
+            "reviewed_exclusions": self.reviewed_exclusions,
         }
 
 
