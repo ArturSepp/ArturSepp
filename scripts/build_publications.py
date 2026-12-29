@@ -50,8 +50,9 @@ def validate_source(key, data, kind):
     note = data.get("note", "")
     pending = re.fullmatch(rf"Forthcoming(?:\. (Preprint|Supplement) DOI ({DOI}))?", note)
     online = re.fullmatch(rf"Published online \d{{1,2}} [A-Za-z]+ (\d{{4}})\. Supplement DOI ({DOI})", note)
-    if "supplement" in data and not online:
-        raise ValueError(f"{key}: expected a published supplement note")
+    pending_supplement = pending and pending[1] == "Supplement" and data.get("doi")
+    if "supplement" in data and not (online or pending_supplement):
+        raise ValueError(f"{key}: expected an article DOI and a supplement note")
     if kind == "unpublished":
         if note != "Working paper" or data.keys() & {"journal", "volume", "number", "pages"}:
             raise ValueError(f"{key}: use the Working paper note without journal details")

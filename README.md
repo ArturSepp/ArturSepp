@@ -118,7 +118,7 @@ pip install optimalportfolios
 - Performance attribution
 
 #### [factorlasso](https://github.com/ArturSepp/factorlasso) (`factorlasso`)
-Sparse factor model estimation with sign-constrained LASSO, prior-centred regularisation, hierarchical clustering group LASSO (HCGL) and factor-clustering group LASSO (FCGL), with integrated factor covariance assembly. Companion code to [Sepp, Ossa & Kastenholz (2026)](https://eprints.pm-research.com/17511/143431/index.html) and [Sepp, Hansen & Kastenholz (2026)](docs/publications.md#sepphansenkastenholz2027). See also [Sepp (2026) on sign-guided Lasso](docs/publications.md#sepp2026signguided).
+Sparse factor model estimation with sign-constrained LASSO, prior-centred regularisation, hierarchical clustering group LASSO (HCGL) and factor-clustering group LASSO (FCGL), with integrated factor covariance assembly. Companion code to [Sepp, Ossa & Kastenholz (2026)](https://eprints.pm-research.com/17511/143431/index.html) and [Sepp, Hansen & Kastenholz (2027)](docs/publications.md#sepphansenkastenholz2027). See also [Sepp (2026) on sign-guided Lasso](docs/publications.md#sepp2026signguided).
 
 ```bash
 pip install factorlasso

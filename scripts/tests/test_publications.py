@@ -21,6 +21,17 @@ catalogue = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(catalogue)
 
 
+# Parser tests need a standalone entry, independent of annotations on the first real paper.
+EXAMPLE_ARTICLE = """@article{example2027,
+  author = {Sepp, Artur},
+  title = {An example paper},
+  journal = {Example Journal},
+  year = {2027},
+  note = {Forthcoming},
+  url = {https://example.org/article}
+}"""
+
+
 class PublicationTests(unittest.TestCase):
     def test_page_matches_source_and_keys(self):
         source = catalogue.SOURCE.read_text(encoding="utf-8")
@@ -32,8 +43,7 @@ class PublicationTests(unittest.TestCase):
                 self.assertEqual(page.count(f"```bibtex\n{block}\n```"), 1)
 
     def test_bad_input_cannot_silently_change_references(self):
-        source = catalogue.SOURCE.read_text(encoding="utf-8")
-        key, data, block = catalogue.read_entries(source)[0]
+        key, data, block = catalogue.read_entries(EXAMPLE_ARTICLE)[0]
         for bad in (
             "% A stray @article in a comment\n\n" + block,
             block + "\n\n" + block,
@@ -48,7 +58,7 @@ class PublicationTests(unittest.TestCase):
                 catalogue.read_entries(bad)
 
     def test_publication_preserves_link(self):
-        block = catalogue.read_entries(catalogue.SOURCE.read_text(encoding="utf-8"))[0][2]
+        block = EXAMPLE_ARTICLE
         block = "\n".join(line for line in block.splitlines() if not line.strip().startswith("note "))
         key = catalogue.read_entries(block)[0][0]
         self.assertIn("**Published**", catalogue.render(block))
@@ -218,6 +228,29 @@ class PublicationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 catalogue.read_entries(invalid)
 
+    def test_forthcoming_article_keeps_issue_year_with_earlier_doi(self):
+        source = """% supplement: https://ssrn.com/abstract=1234567
+@article{example,
+  author = {Sepp, Artur},
+  title = {Example},
+  journal = {Example Journal},
+  year = {2027},
+  doi = {10.1234/example.2026.1},
+  note = {Forthcoming. Supplement DOI 10.2139/ssrn.1234567},
+  url = {https://doi.org/10.1234/example.2026.1}
+}"""
+        _, data, _ = catalogue.read_entries(source)[0]
+        self.assertEqual((data["section"], data["year"]), ("Forthcoming", "2027"))
+        self.assertEqual(catalogue.primary_url(data), "https://doi.org/10.1234/example.2026.1")
+        self.assertEqual(list(catalogue.source_links(data)), [
+            ("Publisher", "https://doi.org/10.1234/example.2026.1"),
+            ("SSRN supplement", "https://ssrn.com/abstract=1234567"),
+        ])
+        for invalid in (source.replace("=1234567", "=7654321"),
+                        source.replace("Supplement DOI", "Preprint DOI")):
+            with self.assertRaises(ValueError):
+                catalogue.read_entries(invalid)
+
     def test_online_supplement_is_distinct_from_preprint_and_article(self):
         source = """@article{examplekey,
   title = {Example},
@@ -381,7 +414,7 @@ class PublicationTests(unittest.TestCase):
             self.assertNotIn("Publisher", page)
 
     def test_aliases_resolve_without_duplicate_citations(self):
-        key, _, block = catalogue.read_entries(catalogue.SOURCE.read_text(encoding="utf-8"))[0]
+        key, _, block = catalogue.read_entries(EXAMPLE_ARTICLE)[0]
         source = "% aliases: LegacyKey\n" + block
         html = catalogue.site_files(source)["publications/index.html"]
         self.assertIn(f'id="{key}" data-aliases="LegacyKey"', html)
@@ -391,7 +424,7 @@ class PublicationTests(unittest.TestCase):
                 catalogue.read_entries(source.replace("LegacyKey", invalid))
 
     def test_html_escapes_title_and_script_boundaries(self):
-        _, record, block = catalogue.read_entries(catalogue.SOURCE.read_text(encoding="utf-8"))[0]
+        _, record, block = catalogue.read_entries(EXAMPLE_ARTICLE)[0]
         source = block.replace(record["title"], "Rates < 1 & volatility </script>")
         html = catalogue.site_files(source)["publications/index.html"]
         self.assertIn("Rates &lt; 1 &amp; volatility &lt;/script&gt;", html)
