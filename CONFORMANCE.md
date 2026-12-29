@@ -1,22 +1,22 @@
 # Public package conformance
 
-Observed: 2026-12-28T14:20:34.473454+00:00 · mode: online
+Observed: 2026-12-29T13:32:46.786446+00:00 · mode: online
 
 GitHub Release pages are optional. Unpublished source versions are preparation states.
 
 | Package | Pass | Fail | Known gap | Unknown | Findings |
 |---|---:|---:|---:|---:|---|
-| qis | 63 | 1 | 2 | 0 | release_templates: .github/workflows/release.yml; historical_provenance: 5.15.0: Multiple matching packaged-source commits; release commit not uniquely established; historical_provenance: 5.18.0: Multiple matching packaged-source commits; release commit not uniquely established |
+| qis | 62 | 2 | 2 | 0 | hygiene: agent core stamp differs from v1.6; agent core content differs from reviewed manifest; release_templates: .github/workflows/release.yml; historical_provenance: 5.15.0: Multiple matching packaged-source commits; release commit not uniquely established; historical_provenance: 5.18.0: Multiple matching packaged-source commits; release commit not uniquely established |
 | factormodels | 18 | 1 | 0 | 0 | release_templates: .github/workflows/release.yml |
 | optimalportfolios | 54 | 1 | 5 | 0 | release_templates: .github/workflows/release.yml; historical_provenance: 6.21.1: Published settings.yaml differs from all checked repository candidates; provenance unresolved; historical_provenance: 6.21.2: Published settings.yaml differs from all checked repository candidates; provenance unresolved; historical_provenance: 6.21.3: Published settings.yaml differs from all checked repository candidates; provenance unresolved; historical_provenance: 6.21.4: Published settings.yaml differs from all checked repository candidates; provenance unresolved; historical_provenance: 7.1.0: Published settings.yaml differs from all checked repository candidates; provenance unresolved |
-| factorlasso | 40 | 1 | 0 | 0 | release_templates: .github/workflows/release.yml |
+| factorlasso | 39 | 2 | 0 | 0 | hygiene: agent core stamp differs from v1.6; agent core content differs from reviewed manifest; release_templates: .github/workflows/release.yml |
 | bbg-fetch | 14 | 1 | 0 | 0 | release_templates: .github/workflows/release.yml |
-| stochvolmodels | 22 | 3 | 0 | 0 | source_metadata: summary; release_templates: .github/workflows/release.yml; github_about: description |
+| stochvolmodels | 21 | 4 | 0 | 0 | source_metadata: summary; hygiene: agent core stamp differs from v1.6; agent core content differs from reviewed manifest; release_templates: .github/workflows/release.yml; github_about: description |
 | trendfollowing | 10 | 3 | 0 | 0 | release_templates: .github/workflows/release.yml; published_tag: 1.0.5: missing or unreadable v1.0.5; published_tag: 2.0.0: missing or unreadable v2.0.0 |
-| privateassets | 13 | 1 | 0 | 0 | release_templates: .github/workflows/release.yml |
+| privateassets | 12 | 2 | 0 | 0 | hygiene: agent core stamp differs from v1.6; agent core content differs from reviewed manifest; release_templates: .github/workflows/release.yml |
 | goal-based-allocation | 16 | 1 | 0 | 0 | release_templates: .github/workflows/release.yml |
 | vanilla-option-pricers | 15 | 1 | 0 | 0 | release_templates: .github/workflows/release.yml |
-| option-chain-analytics | 25 | 1 | 0 | 0 | release_templates: .github/workflows/release.yml |
+| option-chain-analytics | 25 | 2 | 0 | 0 | hygiene: agent core stamp differs from v1.6; agent core content differs from reviewed manifest; release_templates: .github/workflows/release.yml |
 
 Recorded runtime licence review: **unknown** — No runtime evidence supplied; source metadata checks do not establish a runtime licence claim.
 

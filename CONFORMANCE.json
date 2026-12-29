@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-28T14:20:34.473454+00:00",
+  "observed_at": "2026-12-29T13:32:46.786446+00:00",
   "mode": "online",
   "packages": [
     {
@@ -17,8 +17,8 @@
         },
         {
           "check": "hygiene",
-          "state": "pass",
-          "detail": "required source files present"
+          "state": "fail",
+          "detail": "agent core stamp differs from v1.6; agent core content differs from reviewed manifest"
         },
         {
           "check": "action_pins",
@@ -757,8 +757,8 @@
         },
         {
           "check": "hygiene",
-          "state": "pass",
-          "detail": "required source files present"
+          "state": "fail",
+          "detail": "agent core stamp differs from v1.6; agent core content differs from reviewed manifest"
         },
         {
           "check": "action_pins",
@@ -1047,8 +1047,8 @@
         },
         {
           "check": "hygiene",
-          "state": "pass",
-          "detail": "required source files present"
+          "state": "fail",
+          "detail": "agent core stamp differs from v1.6; agent core content differs from reviewed manifest"
         },
         {
           "check": "action_pins",
@@ -1247,8 +1247,8 @@
         },
         {
           "check": "hygiene",
-          "state": "pass",
-          "detail": "required source files present"
+          "state": "fail",
+          "detail": "agent core stamp differs from v1.6; agent core content differs from reviewed manifest"
         },
         {
           "check": "action_pins",
@@ -1293,7 +1293,7 @@
         {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 0.11.0.post1: published"
+          "detail": "main/source 0.13.0: prepared/unpublished; GitHub Release page optional"
         },
         {
           "check": "pypi_metadata",
@@ -1497,8 +1497,8 @@
         },
         {
           "check": "hygiene",
-          "state": "pass",
-          "detail": "required source files present"
+          "state": "fail",
+          "detail": "agent core stamp differs from v1.6; agent core content differs from reviewed manifest"
         },
         {
           "check": "action_pins",
@@ -1601,9 +1601,14 @@
           "detail": "v6.3.0: matches published version"
         },
         {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v6.4.0: matches published version"
+        },
+        {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 6.3.0: published"
+          "detail": "main/source 6.4.0: published"
         },
         {
           "check": "pypi_metadata",
