@@ -104,6 +104,18 @@ class RegistryTests(unittest.TestCase):
                     self.assertEqual(pin["state"], expected, pin["detail"])
                     self.assertNotIn("mutable action read", pin["detail"])
 
+    def test_only_qis_release_requires_full_ci_for_the_validated_commit(self):
+        for package in c.load_registry()["packages"]:
+            workflow = c.render_release_template("release.yml", package)
+            if package["import"] != "qis":
+                self.assertNotIn("  full-ci:", workflow)
+                continue
+            self.assertIn("revision: ${{ needs.validate.outputs.sha }}", workflow)
+            self.assertEqual(workflow.count("needs.full-ci.result == 'success'"), 2)
+            self.assertEqual(workflow.count("needs.full-ci.outputs.verified_sha =="), 2)
+            self.assertIn("needs: [validate, full-ci, publish]", workflow)
+            self.assertIn('UV_PYTHON: "3.13"', workflow)
+
     def test_release_rendering_preserves_package_safeguards(self):
         packages = {p["import"]: p for p in c.load_registry()["packages"]}
         qis = c.render_release_template("release.yml", packages["qis"])
