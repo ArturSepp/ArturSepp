@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-29T13:32:46.786446+00:00",
+  "observed_at": "2026-12-30T12:51:43.918451+00:00",
   "mode": "online",
   "packages": [
     {
@@ -32,8 +32,8 @@
         },
         {
           "check": "release_templates",
-          "state": "fail",
-          "detail": ".github/workflows/release.yml"
+          "state": "pass",
+          "detail": "generated release files match reviewed template content"
         },
         {
           "check": "published_tag",
@@ -323,7 +323,7 @@
         {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 6.6.0: published"
+          "detail": "main/source 6.6.1: prepared/unpublished; GitHub Release page optional"
         },
         {
           "check": "pypi_metadata",
@@ -331,9 +331,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -352,8 +352,8 @@
         },
         {
           "check": "hygiene",
-          "state": "pass",
-          "detail": "required source files present"
+          "state": "fail",
+          "detail": "agent core stamp differs from v1.6; agent core content differs from reviewed manifest"
         },
         {
           "check": "action_pins",
@@ -379,6 +379,11 @@
           "check": "published_tag",
           "state": "pass",
           "detail": "v0.1.1: matches published version"
+        },
+        {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v0.10.0: matches published version"
         },
         {
           "check": "published_tag",
@@ -423,7 +428,7 @@
         {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 0.8.0.post2: published"
+          "detail": "main/source 0.10.0: published"
         },
         {
           "check": "pypi_metadata",
@@ -431,9 +436,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -736,9 +741,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -936,9 +941,14 @@
           "detail": "v2.1.0: matches published version"
         },
         {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v2.2.0: matches published version"
+        },
+        {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 2.1.0: published"
+          "detail": "main/source 2.2.0: published"
         },
         {
           "check": "pypi_metadata",
@@ -946,9 +956,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -1026,9 +1036,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -1113,6 +1123,11 @@
         {
           "check": "published_tag",
           "state": "pass",
+          "detail": "v2.22.0: matches published version"
+        },
+        {
+          "check": "published_tag",
+          "state": "pass",
           "detail": "v2.3.0: matches published version"
         },
         {
@@ -1148,17 +1163,17 @@
         {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 2.21.0: published"
+          "detail": "main/source 2.22.0: published"
         },
         {
           "check": "pypi_metadata",
-          "state": "pass",
-          "detail": "latest published summary and URL keys match"
+          "state": "fail",
+          "detail": "latest published metadata differs; requires next release"
         },
         {
-          "check": "github_about",
-          "state": "fail",
-          "detail": "description"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -1226,9 +1241,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -1301,9 +1316,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -1391,9 +1406,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -1468,7 +1483,7 @@
         {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 2.3.0.post1: published"
+          "detail": "main/source 2.4.0: prepared/unpublished; GitHub Release page optional"
         },
         {
           "check": "pypi_metadata",
@@ -1476,9 +1491,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     },
@@ -1616,9 +1631,9 @@
           "detail": "latest published summary and URL keys match"
         },
         {
-          "check": "github_about",
-          "state": "pass",
-          "detail": "description, homepage and required topics match"
+          "check": "github",
+          "state": "unknown",
+          "detail": "HTTP Error 403: rate limit exceeded"
         }
       ]
     }
