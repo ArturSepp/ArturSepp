@@ -25,11 +25,11 @@ For bounded starter tasks, review expectations and automation-assisted contribut
 
 ## Python Packages
 
-Over 20 years of building quantitative models — across equity, credit and rates derivatives on the sell-side, a systematic CTA, market-neutral crypto/DeFi, and now multi-asset private banking — one pattern holds: volatility regimes migrate across asset classes, and models that feel robust fail at the worst moment. These open-source packages are my working answer, spanning the full quant workflow from market data — prices, fundamentals and point-in-time option chains — to signal generation, factor modelling, and portfolio construction, through to performance measurement of private assets.
+Over 20 years of building quantitative models — across equity, credit and rates derivatives on the sell-side, a systematic CTA, market-neutral crypto/DeFi, and now multi-asset private banking — one pattern holds: volatility regimes migrate across asset classes, and models that feel robust fail at the worst moment. These open-source packages are my working answer, spanning the full quant workflow from market data — prices, fundamentals and point-in-time option chains — to signal generation, factor modelling, portfolio construction, and option strategy backtesting, through to performance measurement of private assets.
 
 Developed alongside my published research, these packages provide runnable implementations of the methods described in the papers.
 
-New to the ecosystem? Start with `qis` for analytics and reporting, `optimalportfolios` for portfolio construction, or `stochvolmodels` for volatility modelling.
+New to the ecosystem? Start with `qis` for analytics and reporting, `optimalportfolios` for portfolio construction, `stochvolmodels` for volatility modelling, or `vol-trading-strats` for option strategy backtests.
 
 For three offline paths using released packages, see [first workflows for the OSS portfolio stack](docs/first_steps.md): supplied weights to a factsheet, constrained allocation, and sparse factor estimation.
 
@@ -75,11 +75,11 @@ The packages support two complementary research workflows. Arrows show supplied 
 
 ![Multiasset workflow: QIS feeds FM and, through a separate arrow, TF. FL sits above FM and supplies statistical estimation. FM supplies risk and return inputs to OP and factor histories to privateassets. OP, privateassets and TF occupy the final column.](docs/assets/multiasset-workflow.svg?v=20261022-uniform-boxes)
 
-### 2. Option valuation and volatility modelling
+### 2. Option valuation, volatility modelling and trading
 
-Vanilla pricing, point-in-time option chains and QIS analytics feed stochastic volatility valuation and calibration.
+Point-in-time option chains, vanilla pricing and QIS analytics feed two independent uses. `stochvolmodels` values options and calibrates stochastic volatility models. `vol-trading-strats` backtests option strategies with delta hedging, execution costs and funding. Neither imports the other.
 
-![Option valuation workflow: option-chain-analytics, vanilla-option-pricers and QIS each feed stochvolmodels.](docs/assets/options-workflow.svg?v=20261022-uniform-boxes)
+![Option workflow: option-chain-analytics, vanilla-option-pricers and QIS join at one node and feed both stochvolmodels and vol-trading-strats.](docs/assets/options-workflow.svg?v=20261231-two-consumers)
 
 **Optional market data:** [`bbg-fetch`](https://github.com/ArturSepp/BloombergFetch) supplies Bloomberg market data for either workflow. The stack is data-provider independent: packages accept supplied data, and `bbg-fetch` is optional throughout.
 
@@ -182,6 +182,25 @@ pip install option-chain-analytics
 - Timezone-aware point-in-time containers (`OptionsDataDFs`, `SlicesChain`, `ExpirySlice`) with exact-time chain reconstruction and no look-ahead
 - Provider adapters behind optional extras — CBOE fitted chains, Deribit/Tardis crypto histories, ThetaData EOD equity/ETF reports, Bloomberg via `bbg-fetch` — normalised to one schema with resumable Parquet caches
 - ATM-volatility and delta-skew queries, rolling vol and skew time series, and multi-page PDF chain reports
+
+---
+
+### Dynamic Option Trading Strategies
+
+`stochvolmodels` answers what an option is worth under a model; `vol-trading-strats` answers what a hedged option strategy earned once sizing, costs and funding are counted.
+
+#### [VolTradingStrats](https://github.com/ArturSepp/VolTradingStrats) (`vol-trading-strats`)
+Python implementation of backtests for volatility trading strategies with options: point-in-time contract selection, account replay with delta hedging, and attribution of P&L to options, hedges, costs and funding. Covers USD-settled index and equity options and coin-settled inverse options hedged with a perpetual. Replication code for [Lucic & Sepp (2024)](https://doi.org/10.1080/14697688.2024.2364804).
+
+```bash
+pip install vol-trading-strats
+```
+
+**Features:**
+- One dated model log replays under different sizing, settlement, hedging and cost conventions
+- Thirteen strategy presets and explicit multi-leg selection by delta, strike or at the money
+- Hourly ledger for inverse options with a perpetual hedge and seven signed P&L flows
+- Twelve offline lessons on synthetic markets
 
 ---
 
