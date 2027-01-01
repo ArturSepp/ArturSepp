@@ -6,13 +6,6 @@
     "github_release_required": false,
     "main_may_be_ahead": true
   },
-  "profile_only": [
-    {
-      "repo": "VolTradingStrats",
-      "dist": "vol-trading-strats",
-      "rtd": "voltradingstrats"
-    }
-  ],
   "packages": [
     {
       "repo": "QuantInvestStrats",
@@ -285,6 +278,31 @@
       "topics": [
         "python",
         "quantitative-finance"
+      ]
+    },
+    {
+      "repo": "VolTradingStrats",
+      "local_dir": "VolTradingStrats",
+      "dist": "vol-trading-strats",
+      "import": "vol_trading_strats",
+      "rtd": "voltradingstrats",
+      "summary": "Backtesting of volatility trading strategies with options: point-in-time contract selection, delta-hedged account replay, and P&L attribution to options, hedges, costs and funding",
+      "tagline": "option strategy backtests with delta hedging and costs",
+      "core": [
+        "option_chain_analytics",
+        "qis",
+        "vanilla_option_pricers"
+      ],
+      "extras": {},
+      "tier": "T1",
+      "topics": [
+        "python",
+        "quantitative-finance",
+        "backtesting",
+        "delta-hedging",
+        "options",
+        "options-trading",
+        "volatility-trading"
       ]
     }
   ],

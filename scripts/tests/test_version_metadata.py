@@ -56,7 +56,7 @@ class ConsumerGraphTests(unittest.TestCase):
         packages = {p["import"]: p for p in registry["packages"]}
         vanilla = adoption.consumer_targets(registry, packages["vanilla_option_pricers"])
         self.assertEqual(
-            {p["module"] for p in vanilla}, {"stochvolmodels", "option_chain_analytics"}
+            {p["module"] for p in vanilla}, {"stochvolmodels", "option_chain_analytics", "vol_trading_strats"}
         )
         bloomberg = adoption.consumer_targets(registry, packages["bbg_fetch"])
         self.assertEqual(

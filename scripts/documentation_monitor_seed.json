@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "audited_at": "2026-10-27",
-  "provenance": "Reviewed public Git history and live HTTP audit, 2026-10-27; bootstrap URL history, not a fixed sitemap count.",
+  "provenance": "Reviewed public Git history and live HTTP audit, 2026-10-27; bootstrap URL history, not a fixed sitemap count. VolTradingStrats added from both public Sphinx indexes on 2026-12-31.",
   "packages": {
     "QuantInvestStrats": {
       "generated_page_batches": 2,
@@ -1150,6 +1150,25 @@
         "queries.html",
         "quote_diagnostics.html",
         "schema.html"
+      ],
+      "legacy_paths": []
+    },
+    "VolTradingStrats": {
+      "site": "https://voltradingstrats.readthedocs.io",
+      "version": "latest",
+      "channels": [
+        "latest",
+        "stable"
+      ],
+      "pages": [
+        "",
+        "api.html",
+        "limitations.html",
+        "qf.html",
+        "quickstart.html",
+        "schema.html",
+        "theory.html",
+        "troubleshooting.html"
       ],
       "legacy_paths": []
     }

@@ -2,7 +2,8 @@
 
 Read exact counts from Pepy's dashboard and retain them in counts.json.
 Display total downloads rounded to thousands (K), keeping counts below 1,000 exact.
-Fail before writing any output if a source is unavailable or its format changes.
+An unindexed new project may report a pending count on HTTP 404. Other failures
+abort the refresh before any output is written.
 The workflow publishes only profile-downloads/ on automation/reports; main and
 the generated conformance reports are never changed by this collector.
 """
@@ -14,9 +15,10 @@ from datetime import UTC, datetime
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from build_stats import REPOS
+from build_stats import PEPY_BOOTSTRAP, REPOS
 from workflow_support import retry_read
 
 INTEGER = r"([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)"
@@ -177,7 +179,12 @@ def fetch_counts(slug: str) -> dict:
         with urlopen(request, timeout=30) as response:
             counts = parse_counts(response.read().decode("utf-8"), slug)
         return {"source": source, **counts}
-    return retry_read(fetch, attempts=3)
+    try:
+        return retry_read(fetch, attempts=3)
+    except HTTPError as error:
+        if error.code != 404 or slug not in PEPY_BOOTSTRAP or error.url != source:
+            raise
+        return {"source": source, "status": "pending"}
 
 
 def badge(value: str, title: str, color: str = "#4c1") -> str:
@@ -204,6 +211,10 @@ def refresh(output: Path) -> dict:
     files = {"counts.json": json.dumps(snapshot, indent=2) + "\n",
              "updated.svg": badge(observed.strftime("%Y-%m-%d"), f"Downloads checked {stamp}")}
     for slug, counts in packages.items():
+        if slug in PEPY_BOOTSTRAP and counts.get("status") == "pending":
+            files[f"{slug}-total-blue.svg"] = badge(
+                "Pending", f"{slug} awaiting Pepy indexing at {stamp}", color="#666")
+            continue
         total = counts["total"]
         value = str(total) if total < 1000 else f"{(total + 500) // 1000}K"
         files[f"{slug}-total-blue.svg"] = badge(
