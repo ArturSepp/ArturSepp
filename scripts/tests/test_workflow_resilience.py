@@ -39,9 +39,9 @@ def make_snapshot(root, kind, stamp):
         files = {"CONFORMANCE.json": json.dumps(value) + "\n", "CONFORMANCE.md": stamp + "\n"}
     else:
         value = {"observed_at": stamp, "packages": {slug: {"total": 100, "month": 10}
-                 for slug in sorted(support.DISTRIBUTIONS)}}
+                 for slug in sorted(support.DOWNLOAD_DISTRIBUTIONS)}}
         files = {"counts.json": json.dumps(value) + "\n", "updated.svg": stamp + "\n"}
-        files.update({f"{slug}-total-blue.svg": stamp + "\n" for slug in support.DISTRIBUTIONS})
+        files.update({f"{slug}-total-blue.svg": stamp + "\n" for slug in support.DOWNLOAD_DISTRIBUTIONS})
     for name, content in files.items():
         (root / name).write_text(content, encoding="utf-8", newline="\n")
 
@@ -74,6 +74,14 @@ def publication_fixture(kind="downloads"):
 
 
 class PublicationTests(unittest.TestCase):
+    def test_downloads_cover_every_profile_row(self):
+        self.assertEqual(support.DOWNLOAD_DISTRIBUTIONS, set(refresh_downloads.REPOS.values()))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            make_snapshot(root, "downloads", NEW)
+            files, _, _ = support.snapshot("downloads", root)
+            self.assertIn("profile-downloads/vol-trading-strats-total-blue.svg", files)
+
     def test_each_publisher_preserves_the_other_reports_and_unrelated_files(self):
         for kind in ("conformance", "downloads"):
             with self.subTest(kind=kind), publication_fixture(kind) as fixture:
