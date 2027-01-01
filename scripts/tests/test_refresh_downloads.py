@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from unittest import mock
+from urllib.error import HTTPError
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -39,6 +40,44 @@ DETAILS = """
 
 
 class DownloadTests(unittest.TestCase):
+    def test_only_new_project_404_can_be_pending(self):
+        slug = "vol-trading-strats"
+        source = f"https://pepy.tech/projects/{slug}"
+        with mock.patch.object(downloads, "urlopen", side_effect=HTTPError(source, 404, "", {}, None)):
+            pending = downloads.fetch_counts(slug)
+        self.assertEqual(pending, {"source": source, "status": "pending"})
+        for name, url, code in (("qis", source.replace(slug, "qis"), 404),
+                                (slug, source, 403), (slug, source + "/other", 404)):
+            with mock.patch.object(downloads, "urlopen", side_effect=HTTPError(url, code, "", {}, None)):
+                with self.assertRaises(HTTPError):
+                    downloads.fetch_counts(name)
+        with mock.patch.object(downloads, "urlopen") as get:
+            get.return_value.__enter__.return_value.read.return_value = b"invalid"
+            with self.assertRaises(ValueError):
+                downloads.fetch_counts(slug)
+            get.return_value.__enter__.return_value.read.return_value = DASHBOARD.replace("/qis", "/" + slug).encode()
+            self.assertEqual(downloads.fetch_counts(slug)["total"], 269935)
+
+    def test_pending_badge_keeps_complete_snapshot_and_recovers(self):
+        from workflow_support import snapshot
+
+        slug = "vol-trading-strats"
+        counts = {name: {"month": 2, "total": 13} for name in downloads.REPOS.values()}
+        counts[slug] = {"status": "pending"}
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(
+                downloads, "fetch_counts", side_effect=counts.__getitem__):
+            root = Path(directory)
+            result = downloads.refresh(root)
+            self.assertNotIn("total", result["packages"][slug])
+            snapshot("downloads", root)
+            path = root / f"{slug}-total-blue.svg"
+            self.assertIn(">Pending<", path.read_text())
+            self.assertIn(">13<", (root / "qis-total-blue.svg").read_text())
+            counts[slug] = {"month": 1, "total": 4}
+            downloads.refresh(root)
+            self.assertIn(">4<", path.read_text())
+
+
     def test_incomplete_cards_use_exact_detail_rows_from_one_project(self):
         for html in (
             PARTIAL.replace(' title="269,935 downloads in total on PyPI"', ''),

@@ -18,7 +18,11 @@ import generate_release_files
 class RegistryTests(unittest.TestCase):
     def test_approved_graph_and_additive_about_updates(self):
         registry = c.load_registry()
-        self.assertEqual(len(registry["packages"]), 11)
+        self.assertEqual(len(registry["packages"]), 12)
+        vts = registry["packages"][-1]
+        self.assertEqual(vts["repo"], "VolTradingStrats")
+        self.assertEqual(vts["core"], ["option_chain_analytics", "qis", "vanilla_option_pricers"])
+        self.assertEqual(vts["extras"], {})
         fm = next(p for p in registry["packages"] if p["import"] == "factormodels")
         self.assertEqual(fm["core"], ["qis", "factorlasso"])
         op = next(p for p in registry["packages"] if p["import"] == "optimalportfolios")
@@ -182,6 +186,26 @@ class RegistryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "belongs to factormodels"):
             c.render_release_template("release.yml", dict(packages[0], release_navigation_check=True))
 
+    def test_vts_custom_release_is_checked_and_never_overwritten(self):
+        package = next(p for p in c.load_registry()["packages"] if p["repo"] == "VolTradingStrats")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / package["local_dir"]
+            root.mkdir()
+            (root / "pyproject.toml").write_text("[project]")
+            workflow = root / ".github/workflows/release.yml"
+            workflow.parent.mkdir(parents=True)
+            workflow.write_text("changed")
+            publisher = root / ".github/scripts/publish_tag.py"
+            publisher.parent.mkdir(parents=True)
+            publisher.touch()
+            self.assertEqual(set(c.generated_release_drift(root, package)), set(c.VTS_RELEASE_FILES))
+            for options in ([], ["--check"], ["--workflow-only"]):
+                args = ["generate_release_files.py", "--repos-root", temp, "--package", package["dist"], *options]
+                with mock.patch.object(sys, "argv", args), self.assertRaises(SystemExit):
+                    generate_release_files.main()
+                self.assertEqual(workflow.read_text(), "changed")
+                self.assertFalse((publisher.parent / "release_guard.py").exists())
+
     def test_profile_table_uses_live_metrics_for_each_package(self):
         readme = (Path(c.__file__).parent.parent / "README.md").read_text(encoding="utf-8")
         table = build_stats.build_table()
@@ -189,6 +213,9 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(set(build_stats.REPOS),
                          {p["repo"] for p in c.load_registry()["packages"]})
         self.assertEqual(readme, build_stats.replace_table(readme, table))
+        self.assertIn("| **Dynamic Option Trading Strategies** |", table)
+        self.assertEqual(table.count("[VolTradingStrats]"), 1)
+        self.assertNotIn("https://pepy.tech/projects/vol-trading-strats", table)
         for repo, slug in build_stats.REPOS.items():
             self.assertIn(f"img.shields.io/github/stars/ArturSepp/{repo}", table)
             self.assertIn(f"img.shields.io/github/forks/ArturSepp/{repo}", table)

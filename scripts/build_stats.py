@@ -27,11 +27,15 @@ REPOS = {
     "StochVolModels": "stochvolmodels",
     "OptionChainAnalytics": "option-chain-analytics",
     "VanillaOptionPricers": "vanilla-option-pricers",
+    "VolTradingStrats": "vol-trading-strats",
     "TrendFollowingSystems": "trendfollowing",
     "GoalBasedAllocation": "goal-based-allocation",
     "privateassets": "privateassets",
     "BloombergFetch": "bbg-fetch",
 }
+
+# Until Pepy lists the new project, avoid a dead link to its dashboard.
+PEPY_BOOTSTRAP = {"vol-trading-strats"}
 
 CONCEPTS = {
     "QuantInvestStrats": "Performance analytics, backtesting and factsheets",
@@ -41,6 +45,7 @@ CONCEPTS = {
     "StochVolModels": "Stochastic volatility pricing and calibration",
     "VanillaOptionPricers": "Vectorised BSM and Bachelier pricing",
     "OptionChainAnalytics": "Point-in-time option-chain data and queries",
+    "VolTradingStrats": "Option strategy backtests with delta hedging and costs",
     "TrendFollowingSystems": "Closed-form trend-following analytics",
     "GoalBasedAllocation": "Goal-based allocation with wealth floors",
     "privateassets": "Multi-factor PME for private assets",
@@ -52,6 +57,8 @@ GROUPS = {
         ["QuantInvestStrats", "OptimalPortfolios", "factorlasso", "FactorModels"],
     "Volatility and Option Modelling":
         ["StochVolModels", "OptionChainAnalytics", "VanillaOptionPricers"],
+    "Dynamic Option Trading Strategies":
+        ["VolTradingStrats"],
     "Dynamic Trading Strategies":
         ["TrendFollowingSystems", "GoalBasedAllocation"],
     "Illiquid Private Assets":
@@ -77,6 +84,8 @@ def row(repo: str, slug: str, concept: str) -> str:
     downloads_url = f"https://pepy.tech/projects/{slug}"
     total = (f"[![Total downloads]({DOWNLOAD_BADGES}/{slug}-total-blue.svg)]"
              f"({downloads_url})")
+    if slug in PEPY_BOOTSTRAP:
+        total = f"![Pending]({DOWNLOAD_BADGES}/{slug}-total-blue.svg)"
     return (f"| [{repo}]({base}) ({slug}) · [Docs]({DOCS[slug]}) | {concept} | "
             f"{version} | {stars} | {forks} | {total} |")
 

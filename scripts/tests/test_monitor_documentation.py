@@ -386,9 +386,10 @@ class MonitorTests(unittest.TestCase):
             monitor.HERE / "public_registry.json",
             monitor.HERE / "documentation_monitor_seed.json",
         )
-        self.assertEqual(len(packages), 11)
+        self.assertEqual(len(packages), 12)
+        self.assertEqual(seeds["VolTradingStrats"]["channels"], ["latest", "stable"])
         self.assertEqual(seeds["QuantInvestStrats"]["version"], "stable")
-        self.assertEqual(sum(len(s["pages"]) for s in seeds.values()), 928)
+        self.assertEqual(sum(len(s["pages"]) for s in seeds.values()), 936)
         self.assertEqual(sum(len(s["legacy_paths"]) for s in seeds.values()), 98)
 
 

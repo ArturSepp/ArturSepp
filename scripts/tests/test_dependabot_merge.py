@@ -601,7 +601,7 @@ class DependabotPolicyTests(unittest.TestCase):
 
     def test_generated_callers_cover_registry_without_pr_checkout(self):
         registry = json.loads((generator.HERE / "public_registry.json").read_text())
-        self.assertEqual(len(registry["packages"]), 11)
+        self.assertEqual(len(registry["packages"]), 12)
         for index, package in enumerate(registry["packages"]):
             source = generator.render(package, HEAD, 7 + 4 * index)
             value = yaml.load(source, Loader=yaml.BaseLoader)

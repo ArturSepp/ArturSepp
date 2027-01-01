@@ -131,6 +131,12 @@ def publish(kind, source, root):
         raise RuntimeError("Report publisher requires a clean checkout")
     base = fetch_reports(root)
     current = json.loads(git(root, "show", f"{base}:{metadata}").stdout)
+    if kind == "downloads":
+        incoming = json.loads(files[metadata])["packages"]
+        for slug, counts in incoming.items():
+            previous = current["packages"].get(slug, {})
+            if counts.get("status") == "pending" and "total" in previous:
+                raise ValueError(f"{slug}: refusing to replace a published count with pending")
     previous_stamp = observed_at(current["observed_at"])
     if stamp < previous_stamp:
         raise RuntimeError("Refusing to replace newer observations with a stale artifact")

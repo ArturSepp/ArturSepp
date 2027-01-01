@@ -191,6 +191,20 @@
         "check": {"steps": [{"name": "Ruff", "kind": "module", "module": "ruff", "arguments": ["check", "src/vanilla_option_pricers/", "examples/"]}]},
         "test": {"steps": [{"name": "Pytest", "kind": "module", "module": "pytest", "arguments": []}]}
       }
+    },
+    {
+      "name": "VolTradingStrats",
+      "directory": "VolTradingStrats",
+      "visibility": "public-package",
+      "python_environment": "VolTradingStrats312",
+      "use_src_on_pythonpath": true,
+      "tasks": {
+        "check": {"steps": [{"name": "Fresh syntax and dependency boundaries", "kind": "script", "path": ".github/contracts.py", "arguments": ["source"]}]},
+        "test": {"steps": [
+          {"name": "Offline engine tests", "kind": "module", "module": "pytest", "no_bytecode": true, "arguments": ["-q", "-rs", "-m", "not local_data"]},
+          {"name": "Portable QF study tests", "kind": "module", "module": "pytest", "no_bytecode": true, "arguments": ["-q", "-rs", "-m", "not local_data", "papers/crypto_options_qf_2024/replication/tests"]}
+        ]}
+      }
     }
   ]
 }

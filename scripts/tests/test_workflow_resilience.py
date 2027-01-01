@@ -74,6 +74,17 @@ def publication_fixture(kind="downloads"):
 
 
 class PublicationTests(unittest.TestCase):
+    def test_published_count_cannot_revert_to_pending(self):
+        with publication_fixture() as (_, remote, work, artifact):
+            before = run_git(remote, "rev-parse", support.BRANCH)
+            path = artifact / "counts.json"
+            values = json.loads(path.read_text())
+            values["packages"]["vol-trading-strats"] = {"status": "pending"}
+            path.write_text(json.dumps(values))
+            with self.assertRaisesRegex(ValueError, "refusing to replace"):
+                support.publish("downloads", artifact, work)
+            self.assertEqual(run_git(remote, "rev-parse", support.BRANCH), before)
+
     def test_each_publisher_preserves_the_other_reports_and_unrelated_files(self):
         for kind in ("conformance", "downloads"):
             with self.subTest(kind=kind), publication_fixture(kind) as fixture:

@@ -1,6 +1,6 @@
 # Public package maintenance
 
-`public_registry.json` records the eleven packages' names, canonical descriptions, docs roots,
+`public_registry.json` records the twelve packages' names, canonical descriptions, docs roots,
 approved core and optional stack dependencies, and minimum GitHub topics. Existing topics
 outside this minimum remain valid. The graph includes StochVolModels' core pricing dependency
 on vanilla-option-pricers and its optional research integration with option-chain-analytics.
@@ -11,7 +11,7 @@ Never create a Python environment in a OneDrive checkout.
 
 The Windows portfolio-wide command interface is documented in
 [`repo_governance/README.md`](repo_governance/README.md). Its registry covers the public profile,
-all eleven public packages, and the three private checkouts while keeping public package metadata
+all twelve public packages, and the three private checkouts while keeping public package metadata
 in `public_registry.json`. It provides uniform `check`, `test`, and `verify` tasks, C-local
 generated-state setup, agent-policy validation, and LaTeX builds.
 
@@ -236,7 +236,7 @@ is separate from repository build validation; verify the live rules after applyi
 
 ### Scheduled Dependabot merges
 
-Each of the eleven packages has an independent `dependabot-merge.yml` workflow. It runs
+The eleven original packages each have an independent `dependabot-merge.yml` workflow. It runs
 when **Required checks** finishes for a PR, hourly at a staggered minute, or through
 **Run workflow** on `main`. Select `dry_run` to inspect decisions without merging or
 writing notifications. These online checks are separate from ordinary commit and PR gates.
@@ -394,7 +394,11 @@ monitor tests: `python -m unittest discover -s scripts/tests -p "test*monitor*.p
 
 ## Frequent publishing
 
-Each package receives `.github/workflows/release.yml` and the two helpers generated from
+VolTradingStrats keeps the release workflow and guard reviewed at v0.4.0. The generator
+verifies their hashes and the absence of a separate tag publisher without writing files.
+Review both hashes in `conformance.py` when changing that release process.
+
+Each other package receives `.github/workflows/release.yml` and the two helpers generated from
 `scripts/templates/`. Regenerate with `python scripts/generate_release_files.py --repos-root
 /path/to/clones`; `--check` detects edited generated copies. Change the templates before
 regenerating package files.
@@ -455,6 +459,11 @@ locked test dependencies. Both must pass before uploading or creating an optiona
 GitHub and Pepy badges supply current counts when the README is viewed. Run
 `python scripts/build_stats.py --check` to verify that the committed table matches its
 package metadata.
+
+While Pepy is indexing vol-trading-strats, only an HTTP 404 for that exact dashboard
+produces a pending badge. A successful response supplies the real count automatically.
+Remove the slug from `PEPY_BOOTSTRAP` in `build_stats.py`, update the tests and regenerate the
+table once the dashboard is available to link it. A published total cannot revert to pending.
 
 Trusted Publishing setup is documented by [PyPI](https://docs.pypi.org/trusted-publishers/adding-a-publisher/).
 The publisher action is pinned to [PyPA v1.14.3](https://github.com/pypa/gh-action-pypi-publish/commit/7245906fb61fa33a13554f9d5fb856fe61758086),

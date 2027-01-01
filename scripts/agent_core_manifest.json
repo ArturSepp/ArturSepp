@@ -12,6 +12,7 @@
     "PrivateAssets": "fda1b6739f5ca58047428af0667c7bec416e0c560f8781e958be23ffe63f5b07",
     "GoalBasedAllocation": "1a998057af6e61e1e23e7ecccf2f11e11a0ad44ff1e90275f7412bfd076f4874",
     "VanillaOptionPricers": "f7373c3b0002049ec2f8bd1f139d1faed264ea996c7a7adb5e5c5a7d6e07e0cf",
-    "OptionChainAnalytics": "425aeced9d8c70e8c41da55edbccd9992465698f000575665b2e0d50a53c2955"
+    "OptionChainAnalytics": "425aeced9d8c70e8c41da55edbccd9992465698f000575665b2e0d50a53c2955",
+    "VolTradingStrats": "8b9ce2b3718f318a4a5c7fd700ee55d801dd022bf15feaff8ef1d37e633fd646"
   }
 }

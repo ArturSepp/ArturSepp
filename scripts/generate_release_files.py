@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-from conformance import load_registry, render_release_template
+from conformance import generated_release_drift, load_registry, render_release_template
 
 
 def main() -> None:
@@ -23,6 +23,11 @@ def main() -> None:
         root = args.repos_root / package["local_dir"]
         if not (root / "pyproject.toml").is_file():
             raise SystemExit(f"Missing package checkout: {root}")
+        if package["import"] == "vol_trading_strats":
+            # Never replace the tagged-source validation with the generic workflow.
+            failures.extend(str(root / path) for path in generated_release_drift(root, package))
+            print("VolTradingStrats release files are verification-only")
+            continue
         for template, relative in (("release.yml", ".github/workflows/release.yml"),
                                    ("release_guard.py", ".github/scripts/release_guard.py"),
                                    ("publish_tag.py", ".github/scripts/publish_tag.py")):

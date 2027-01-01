@@ -167,9 +167,27 @@ def render_release_template(name: str, package: dict) -> str:
     return render_workflow(content, package["import"])
 
 
+# VolTradingStrats v0.4.0 builds and tests the tagged source and verifies its
+# artifacts in one workflow. No separate tag publisher is part of that release.
+VTS_RELEASE_FILES = {
+    ".github/workflows/release.yml": "eb1fb3063ddc108bd426fe6803d8f7d40a417d931bfac434b55fc06a23812059",
+    ".github/scripts/release_guard.py": "f779a99854df256da5c68eb078bc46ca1175528d56314b212fcd04cc6c8b21e2",
+    ".github/scripts/publish_tag.py": None,
+}
+
+
 def generated_release_drift(root: Path, package: dict) -> list[str]:
     """Compare generated source content, including edits which preserve an old stamp."""
     errors = []
+    if package["import"] == "vol_trading_strats":
+        for relative, expected in VTS_RELEASE_FILES.items():
+            path = root / relative
+            if path.is_symlink() or (expected is None and path.exists()):
+                errors.append(relative)
+            elif expected is not None:
+                if not path.is_file() or hashlib.sha256(path.read_text(encoding="utf-8").encode()).hexdigest() != expected:
+                    errors.append(relative)
+        return errors
     for name, relative in (("release.yml", ".github/workflows/release.yml"),
                            ("release_guard.py", ".github/scripts/release_guard.py"),
                            ("publish_tag.py", ".github/scripts/publish_tag.py")):
@@ -273,7 +291,7 @@ def offline_checks(root: Path, package: dict, registry: dict) -> list[dict]:
     result.append(finding("workflow_retries", "fail" if retry_problems else "pass",
                           "; ".join(retry_problems) or "bounded HTTP and artifact reads configured"))
     generated = generated_release_drift(root, package)
-    result.append(finding("release_templates", "fail" if generated else "pass", ", ".join(generated) or "generated release files match reviewed template content"))
+    result.append(finding("release_templates", "fail" if generated else "pass", ", ".join(generated) or "release files match reviewed content"))
     return result
 
 
