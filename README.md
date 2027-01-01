@@ -43,9 +43,9 @@ For three offline paths using released packages, see [first workflows for the OS
 | [OptimalPortfolios](https://github.com/ArturSepp/OptimalPortfolios) (optimalportfolios) · [Docs](https://optimalportfolios.readthedocs.io/en/latest/) | Portfolio optimisation and rolling backtests | [![](https://img.shields.io/pypi/v/optimalportfolios?style=flat-square&label=&color=blue)](https://pypi.org/project/optimalportfolios/) | [![Stars](https://img.shields.io/github/stars/ArturSepp/OptimalPortfolios?style=flat-square&label=)](https://github.com/ArturSepp/OptimalPortfolios) | [![Forks](https://img.shields.io/github/forks/ArturSepp/OptimalPortfolios?style=flat-square&label=)](https://github.com/ArturSepp/OptimalPortfolios/network/members) | [![Total downloads](https://raw.githubusercontent.com/ArturSepp/ArturSepp/automation/reports/profile-downloads/optimalportfolios-total-blue.svg)](https://pepy.tech/projects/optimalportfolios) |
 | [factorlasso](https://github.com/ArturSepp/factorlasso) (factorlasso) · [Docs](https://factorlasso.readthedocs.io/en/latest/) | Sparse loading estimation and factor covariance | [![](https://img.shields.io/pypi/v/factorlasso?style=flat-square&label=&color=blue)](https://pypi.org/project/factorlasso/) | [![Stars](https://img.shields.io/github/stars/ArturSepp/factorlasso?style=flat-square&label=)](https://github.com/ArturSepp/factorlasso) | [![Forks](https://img.shields.io/github/forks/ArturSepp/factorlasso?style=flat-square&label=)](https://github.com/ArturSepp/factorlasso/network/members) | [![Total downloads](https://raw.githubusercontent.com/ArturSepp/ArturSepp/automation/reports/profile-downloads/factorlasso-total-blue.svg)](https://pepy.tech/projects/factorlasso) |
 | [FactorModels](https://github.com/ArturSepp/FactorModels) (factormodels) · [Docs](https://factormodels.readthedocs.io/en/latest/) | Factor construction, point-in-time risk and GLS premia | [![](https://img.shields.io/pypi/v/factormodels?style=flat-square&label=&color=blue)](https://pypi.org/project/factormodels/) | [![Stars](https://img.shields.io/github/stars/ArturSepp/FactorModels?style=flat-square&label=)](https://github.com/ArturSepp/FactorModels) | [![Forks](https://img.shields.io/github/forks/ArturSepp/FactorModels?style=flat-square&label=)](https://github.com/ArturSepp/FactorModels/network/members) | [![Total downloads](https://raw.githubusercontent.com/ArturSepp/ArturSepp/automation/reports/profile-downloads/factormodels-total-blue.svg)](https://pepy.tech/projects/factormodels) |
-| **Volatility and Option Modelling**, Volatility Trading Strategies | | | | | |
+| **Volatility and Option Modelling, Volatility Trading Strategies** | | | | | |
 | [StochVolModels](https://github.com/ArturSepp/StochVolModels) (stochvolmodels) · [Docs](https://stochvolmodels.readthedocs.io/en/latest/) | Stochastic volatility pricing and calibration | [![](https://img.shields.io/pypi/v/stochvolmodels?style=flat-square&label=&color=blue)](https://pypi.org/project/stochvolmodels/) | [![Stars](https://img.shields.io/github/stars/ArturSepp/StochVolModels?style=flat-square&label=)](https://github.com/ArturSepp/StochVolModels) | [![Forks](https://img.shields.io/github/forks/ArturSepp/StochVolModels?style=flat-square&label=)](https://github.com/ArturSepp/StochVolModels/network/members) | [![Total downloads](https://raw.githubusercontent.com/ArturSepp/ArturSepp/automation/reports/profile-downloads/stochvolmodels-total-blue.svg)](https://pepy.tech/projects/stochvolmodels) |
-| [VolTradingStrats](https://github.com/ArturSepp/VolTradingStrats) (vol-trading-strats) · [Docs](https://voltradingstrats.readthedocs.io/en/latest/) | Backtesting of option strategies with delta hedging, execution costs and funding | [![](https://img.shields.io/pypi/v/vol-trading-strats?style=flat-square&label=&color=blue)](https://pypi.org/project/vol-trading-strats/) | [![Stars](https://img.shields.io/github/stars/ArturSepp/VolTradingStrats?style=flat-square&label=)](https://github.com/ArturSepp/VolTradingStrats) | [![Forks](https://img.shields.io/github/forks/ArturSepp/VolTradingStrats?style=flat-square&label=)](https://github.com/ArturSepp/VolTradingStrats/network/members) | [![Total downloads](https://raw.githubusercontent.com/ArturSepp/ArturSepp/automation/reports/profile-downloads/vol-trading-strats-total-blue.svg)](https://pepy.tech/projects/vol-trading-strats) |
+| [VolTradingStrats](https://github.com/ArturSepp/VolTradingStrats) (vol-trading-strats) · [Docs](https://voltradingstrats.readthedocs.io/en/latest/) | Option strategy backtests with delta hedging and P&L attribution | [![](https://img.shields.io/pypi/v/vol-trading-strats?style=flat-square&label=&color=blue)](https://pypi.org/project/vol-trading-strats/) | [![Stars](https://img.shields.io/github/stars/ArturSepp/VolTradingStrats?style=flat-square&label=)](https://github.com/ArturSepp/VolTradingStrats) | [![Forks](https://img.shields.io/github/forks/ArturSepp/VolTradingStrats?style=flat-square&label=)](https://github.com/ArturSepp/VolTradingStrats/network/members) | [![Total downloads](https://raw.githubusercontent.com/ArturSepp/ArturSepp/automation/reports/profile-downloads/vol-trading-strats-total-blue.svg)](https://pepy.tech/projects/vol-trading-strats) |
 | [OptionChainAnalytics](https://github.com/ArturSepp/OptionChainAnalytics) (option-chain-analytics) · [Docs](https://optionchainanalytics.readthedocs.io/en/latest/) | Point-in-time option-chain data and queries | [![](https://img.shields.io/pypi/v/option-chain-analytics?style=flat-square&label=&color=blue)](https://pypi.org/project/option-chain-analytics/) | [![Stars](https://img.shields.io/github/stars/ArturSepp/OptionChainAnalytics?style=flat-square&label=)](https://github.com/ArturSepp/OptionChainAnalytics) | [![Forks](https://img.shields.io/github/forks/ArturSepp/OptionChainAnalytics?style=flat-square&label=)](https://github.com/ArturSepp/OptionChainAnalytics/network/members) | [![Total downloads](https://raw.githubusercontent.com/ArturSepp/ArturSepp/automation/reports/profile-downloads/option-chain-analytics-total-blue.svg)](https://pepy.tech/projects/option-chain-analytics) |
 | [VanillaOptionPricers](https://github.com/ArturSepp/VanillaOptionPricers) (vanilla-option-pricers) · [Docs](https://vanillaoptionpricers.readthedocs.io/en/latest/) | Vectorised BSM and Bachelier pricing | [![](https://img.shields.io/pypi/v/vanilla-option-pricers?style=flat-square&label=&color=blue)](https://pypi.org/project/vanilla-option-pricers/) | [![Stars](https://img.shields.io/github/stars/ArturSepp/VanillaOptionPricers?style=flat-square&label=)](https://github.com/ArturSepp/VanillaOptionPricers) | [![Forks](https://img.shields.io/github/forks/ArturSepp/VanillaOptionPricers?style=flat-square&label=)](https://github.com/ArturSepp/VanillaOptionPricers/network/members) | [![Total downloads](https://raw.githubusercontent.com/ArturSepp/ArturSepp/automation/reports/profile-downloads/vanilla-option-pricers-total-blue.svg)](https://pepy.tech/projects/vanilla-option-pricers) |
 | **Dynamic Trading Strategies** | | | | | |
@@ -146,7 +146,7 @@ pip install factormodels
 
 ---
 
-### **Volatility and Option Modelling**, Volatility Trading Strategies
+### Volatility and Option Modelling, Volatility Trading Strategies
 
 `stochvolmodels` answers what an option is worth under a model; `vol-trading-strats` answers what a hedged option strategy earned once sizing, costs and funding are counted.
 
@@ -175,18 +175,6 @@ pip install vol-trading-strats
 - Hourly ledger for inverse options with a perpetual hedge and seven signed P&L flows
 - Twelve offline lessons on synthetic markets
 
-#### [VanillaOptionPricers](https://github.com/ArturSepp/VanillaOptionPricers) (`vanilla-option-pricers`)
-Python implementation of vectorised pricers and implied volatility fitters for vanilla options under Black-Scholes-Merton and Bachelier models. The pricing kernel of `option-chain-analytics`.
-
-```bash
-pip install vanilla-option-pricers
-```
-
-**Features:**
-- Black-Scholes-Merton log-normal and Bachelier normal option pricing
-- Vectorised implied volatility fitters
-- Numba-accelerated implementation
-
 #### [OptionChainAnalytics](https://github.com/ArturSepp/OptionChainAnalytics) (`option-chain-analytics`)
 Point-in-time option-chain containers, feed normalisation, chain reconstruction, queries and visualisation. The public data-container layer for empirical option research: pricing and implied-volatility inversion are delegated to `vanilla-option-pricers`, time-series and plotting utilities to `qis`.
 
@@ -198,6 +186,18 @@ pip install option-chain-analytics
 - Timezone-aware point-in-time containers (`OptionsDataDFs`, `SlicesChain`, `ExpirySlice`) with exact-time chain reconstruction and no look-ahead
 - Provider adapters behind optional extras — CBOE fitted chains, Deribit/Tardis crypto histories, ThetaData EOD equity/ETF reports, Bloomberg via `bbg-fetch` — normalised to one schema with resumable Parquet caches
 - ATM-volatility and delta-skew queries, rolling vol and skew time series, and multi-page PDF chain reports
+
+#### [VanillaOptionPricers](https://github.com/ArturSepp/VanillaOptionPricers) (`vanilla-option-pricers`)
+Python implementation of vectorised pricers and implied volatility fitters for vanilla options under Black-Scholes-Merton and Bachelier models. The pricing kernel of `option-chain-analytics`.
+
+```bash
+pip install vanilla-option-pricers
+```
+
+**Features:**
+- Black-Scholes-Merton log-normal and Bachelier normal option pricing
+- Vectorised implied volatility fitters
+- Numba-accelerated implementation
 
 ---
 

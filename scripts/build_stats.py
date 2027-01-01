@@ -43,9 +43,7 @@ CONCEPTS = {
     "OptimalPortfolios": "Portfolio optimisation and rolling backtests",
     "factorlasso": "Sparse loading estimation and factor covariance",
     "StochVolModels": "Stochastic volatility pricing and calibration",
-    "VolTradingStrats": (
-        "Backtesting of option strategies with delta hedging, execution costs and funding"
-    ),
+    "VolTradingStrats": "Option strategy backtests with delta hedging and P&L attribution",
     "VanillaOptionPricers": "Vectorised BSM and Bachelier pricing",
     "OptionChainAnalytics": "Point-in-time option-chain data and queries",
     "TrendFollowingSystems": "Closed-form trend-following analytics",
@@ -57,7 +55,7 @@ CONCEPTS = {
 GROUPS = {
     "**Portfolio Construction, Factor Models, Backtest Reporting**":
         ["QuantInvestStrats", "OptimalPortfolios", "factorlasso", "FactorModels"],
-    "**Volatility and Option Modelling**, Volatility Trading Strategies":
+    "**Volatility and Option Modelling, Volatility Trading Strategies**":
         ["StochVolModels", "VolTradingStrats", "OptionChainAnalytics", "VanillaOptionPricers"],
     "**Dynamic Trading Strategies**":
         ["TrendFollowingSystems", "GoalBasedAllocation"],

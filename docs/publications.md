@@ -208,7 +208,7 @@ Digital Finance, 7(3), 429–477<br>
 **[Valuation and hedging of cryptocurrency inverse options](https://doi.org/10.1080/14697688.2024.2364804)** · [2024](#lucicsepp2024)<br>
 Lucic, V. and Sepp, A.<br>
 Quantitative Finance, 24(7), 851–869<br>
-[Publisher](https://www.tandfonline.com/doi/full/10.1080/14697688.2024.2364804) · [SSRN preprint](https://ssrn.com/abstract=4606748) · [Companion code](https://github.com/ArturSepp/StochVolModels/tree/main/papers/inverse_options_qf_2023)
+[Publisher](https://www.tandfonline.com/doi/full/10.1080/14697688.2024.2364804) · [SSRN preprint](https://ssrn.com/abstract=4606748) · [Replication code](https://github.com/ArturSepp/VolTradingStrats/tree/main/papers/crypto_options_qf_2024)
 
 <details>
 <summary>BibTeX</summary>

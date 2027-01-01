@@ -287,7 +287,7 @@
       "import": "vol_trading_strats",
       "rtd": "voltradingstrats",
       "summary": "Backtesting of volatility trading strategies with options: point-in-time contract selection, delta-hedged account replay, and P&L attribution to options, hedges, costs and funding",
-      "tagline": "option strategy backtests with delta hedging and costs",
+      "tagline": "option strategy backtests with delta hedging and P&L attribution",
       "core": [
         "option_chain_analytics",
         "qis",
