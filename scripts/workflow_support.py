@@ -14,7 +14,10 @@ from pathlib import Path
 DELAYS = (2, 5, 10)
 BRANCH = "automation/reports"
 REGISTRY = json.loads(Path(__file__).with_name("public_registry.json").read_text(encoding="utf-8"))
+# Profile listings can precede enrollment in the portfolio-wide conformance checks.
+PROFILE_PACKAGES = REGISTRY["packages"] + REGISTRY.get("profile_only", [])
 DISTRIBUTIONS = {package["dist"] for package in REGISTRY["packages"]}
+DOWNLOAD_DISTRIBUTIONS = {package["dist"] for package in PROFILE_PACKAGES}
 TRANSIENT_HTTP = {408, 429, 500, 502, 503, 504}
 
 
@@ -104,12 +107,14 @@ def observed_at(value):
 def snapshot(kind, source):
     """Validate a complete snapshot and capture its allowlisted files before Git switches."""
     if kind == "conformance":
+        expected = DISTRIBUTIONS
         metadata = "CONFORMANCE.json"
         names = [metadata, "CONFORMANCE.md"]
         prefix = ""
     elif kind == "downloads":
+        expected = DOWNLOAD_DISTRIBUTIONS
         metadata = "counts.json"
-        names = [metadata, "updated.svg", *[f"{slug}-total-blue.svg" for slug in sorted(DISTRIBUTIONS)]]
+        names = [metadata, "updated.svg", *[f"{slug}-total-blue.svg" for slug in sorted(expected)]]
         prefix = "profile-downloads/"
     else:
         raise ValueError("Unknown generated-report kind")
@@ -119,7 +124,7 @@ def snapshot(kind, source):
     value = json.loads(files[prefix + metadata])
     packages = value["packages"]
     distributions = ({row["dist"] for row in packages} if kind == "conformance" else set(packages))
-    if distributions != DISTRIBUTIONS or len(packages) != len(DISTRIBUTIONS):
+    if distributions != expected or len(packages) != len(expected):
         raise ValueError("Generated snapshot does not cover the approved package set")
     return files, prefix + metadata, observed_at(value["observed_at"])
 

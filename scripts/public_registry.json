@@ -6,6 +6,13 @@
     "github_release_required": false,
     "main_may_be_ahead": true
   },
+  "profile_only": [
+    {
+      "repo": "VolTradingStrats",
+      "dist": "vol-trading-strats",
+      "rtd": "voltradingstrats"
+    }
+  ],
   "packages": [
     {
       "repo": "QuantInvestStrats",
