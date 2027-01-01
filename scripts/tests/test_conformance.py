@@ -207,7 +207,7 @@ class RegistryTests(unittest.TestCase):
                 self.assertFalse((publisher.parent / "release_guard.py").exists())
 
     def test_vol_trading_profile_group_and_links(self):
-        title = "**Volatility and Option Modelling**, Volatility Trading Strategies"
+        title = "**Volatility and Option Modelling, Volatility Trading Strategies**"
         readme = build_stats.README_PATH.read_text(encoding="utf-8")
         table = build_stats.build_table().splitlines()
         index = table.index(f"| {title} | | | | | |")
@@ -215,7 +215,7 @@ class RegistryTests(unittest.TestCase):
         row = table[index + 2]
         self.assertTrue(row.startswith("| [VolTradingStrats]"))
         self.assertEqual(row.split("|")[2].strip(), (
-            "Backtesting of option strategies with delta hedging, execution costs and funding"
+            "Option strategy backtests with delta hedging and P&L attribution"
         ))
         for link in (
             "https://github.com/ArturSepp/VolTradingStrats",
@@ -226,7 +226,7 @@ class RegistryTests(unittest.TestCase):
         ):
             self.assertIn(f"]({link})", row)
         self.assertNotIn("Dynamic Option Trading Strategies", readme)
-        section = readme.split(f"### {title}\n", 1)[1].split("\n### ", 1)[0]
+        section = readme.split(f"### {title.strip('*')}\n", 1)[1].split("\n### ", 1)[0]
         headings = [line for line in section.splitlines() if line.startswith("#### [")]
         self.assertTrue(headings[0].startswith("#### [StochVolModels]"))
         self.assertTrue(headings[1].startswith("#### [VolTradingStrats]"))

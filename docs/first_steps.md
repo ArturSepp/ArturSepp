@@ -195,7 +195,8 @@ For a broader comparison of allocation-library workflows, see OP's
 ## More task-specific workflows
 
 The three portfolio workflows above remain the original pilot. The following package-owned
-entry points were checked separately on Python 3.12 on 17 October 2026. Follow one guide
+entry points were checked separately on Python 3.12 on 17 October 2026, and the
+`vol-trading-strats` row against its 0.4.0 wheel from PyPI on 31 December 2026. Follow one guide
 and install its recorded release in its own C-local environment; no combined installation is
 required. These are exercised workflow floors, not historical feature-introduction versions.
 Installation/downloads need internet access; calculations use synthetic or packaged inputs.
@@ -209,6 +210,7 @@ The linked source pages and hosted builds may differ until publication.
 | Explore a goal-based allocation under regime switching (`goal-based-allocation`) | 0.4.2 | [First workflow](https://github.com/ArturSepp/GoalBasedAllocation/blob/main/docs/getting-started.md) | Terminal wealth, floor and survival diagnostics; source draft values may differ even at the same version string |
 | Price a fixed LogSV model (`stochvolmodels`) | 2.5.0 | [First workflow](https://github.com/ArturSepp/StochVolModels/blob/main/docs/getting_started.md) | One European option and a quote-free two-maturity chain; research extra is separate |
 | Reconstruct and query a synthetic option chain (`option-chain-analytics`) | 5.3.0 | [First workflow](https://github.com/ArturSepp/OptionChainAnalytics/blob/main/docs/first_success.md) | Exact observation selection, front ATM strike/volatility and weekly roll expiry; provider extras are separate |
+| Replay one option strategy in two accounts (`vol-trading-strats`) | 0.4.0 | [First workflow](https://github.com/ArturSepp/VolTradingStrats#five-minute-quickstart) | Three synthetic index calls, six dated instructions and two USD accounts without a hedge; inverse options and hedging are separate lessons |
 | Check installation and synthetic response-shaped inputs (`bbg-fetch`) | 3.2.1 | [First workflow](https://github.com/ArturSepp/BloombergFetch/blob/main/docs/first_success.rst) | Synthetic put-call-parity forward/rate; the real blpapi SDK is required, Bloomberg connection is NOT TESTED |
 
 For each package, use the guide's pinned canonical script and separate setup time from
