@@ -25,17 +25,17 @@ REPOS = {
     "factorlasso": "factorlasso",
     "FactorModels": "factormodels",
     "StochVolModels": "stochvolmodels",
+    "VolTradingStrats": "vol-trading-strats",
     "OptionChainAnalytics": "option-chain-analytics",
     "VanillaOptionPricers": "vanilla-option-pricers",
-    "VolTradingStrats": "vol-trading-strats",
     "TrendFollowingSystems": "trendfollowing",
     "GoalBasedAllocation": "goal-based-allocation",
     "privateassets": "privateassets",
     "BloombergFetch": "bbg-fetch",
 }
 
-# Until Pepy lists the new project, avoid a dead link to its dashboard.
-PEPY_BOOTSTRAP = {"vol-trading-strats"}
+# Only unindexed new projects may display a pending badge instead of a Pepy link.
+PEPY_BOOTSTRAP: set[str] = set()
 
 CONCEPTS = {
     "QuantInvestStrats": "Performance analytics, backtesting and factsheets",
@@ -43,9 +43,11 @@ CONCEPTS = {
     "OptimalPortfolios": "Portfolio optimisation and rolling backtests",
     "factorlasso": "Sparse loading estimation and factor covariance",
     "StochVolModels": "Stochastic volatility pricing and calibration",
+    "VolTradingStrats": (
+        "Backtesting of option strategies with delta hedging, execution costs and funding"
+    ),
     "VanillaOptionPricers": "Vectorised BSM and Bachelier pricing",
     "OptionChainAnalytics": "Point-in-time option-chain data and queries",
-    "VolTradingStrats": "Option strategy backtests with delta hedging and costs",
     "TrendFollowingSystems": "Closed-form trend-following analytics",
     "GoalBasedAllocation": "Goal-based allocation with wealth floors",
     "privateassets": "Multi-factor PME for private assets",
@@ -53,17 +55,15 @@ CONCEPTS = {
 }
 
 GROUPS = {
-    "Portfolio Construction, Factor Models, Backtest Reporting":
+    "**Portfolio Construction, Factor Models, Backtest Reporting**":
         ["QuantInvestStrats", "OptimalPortfolios", "factorlasso", "FactorModels"],
-    "Volatility and Option Modelling":
-        ["StochVolModels", "OptionChainAnalytics", "VanillaOptionPricers"],
-    "Dynamic Option Trading Strategies":
-        ["VolTradingStrats"],
-    "Dynamic Trading Strategies":
+    "**Volatility and Option Modelling**, Volatility Trading Strategies":
+        ["StochVolModels", "VolTradingStrats", "OptionChainAnalytics", "VanillaOptionPricers"],
+    "**Dynamic Trading Strategies**":
         ["TrendFollowingSystems", "GoalBasedAllocation"],
-    "Illiquid Private Assets":
+    "**Illiquid Private Assets**":
         ["privateassets"],
-    "Data":
+    "**Data**":
         ["BloombergFetch"],
 }
 
@@ -95,7 +95,7 @@ def build_table() -> str:
               "|---------|---------|:-------:|:-----:|:-----:|:---------------:|")
     body = []
     for group, repos in GROUPS.items():
-        body.append(f"| **{group}** | | | | | |")
+        body.append(f"| {group} | | | | | |")
         body.extend(row(repo, REPOS[repo], CONCEPTS[repo]) for repo in repos)
     return f"{header}\n" + "\n".join(body)
 

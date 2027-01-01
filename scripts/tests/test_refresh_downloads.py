@@ -40,6 +40,7 @@ DETAILS = """
 
 
 class DownloadTests(unittest.TestCase):
+    @mock.patch.object(downloads, "PEPY_BOOTSTRAP", {"vol-trading-strats"})
     def test_only_new_project_404_can_be_pending(self):
         slug = "vol-trading-strats"
         source = f"https://pepy.tech/projects/{slug}"
@@ -58,6 +59,7 @@ class DownloadTests(unittest.TestCase):
             get.return_value.__enter__.return_value.read.return_value = DASHBOARD.replace("/qis", "/" + slug).encode()
             self.assertEqual(downloads.fetch_counts(slug)["total"], 269935)
 
+    @mock.patch.object(downloads, "PEPY_BOOTSTRAP", {"vol-trading-strats"})
     def test_pending_badge_keeps_complete_snapshot_and_recovers(self):
         from workflow_support import snapshot
 

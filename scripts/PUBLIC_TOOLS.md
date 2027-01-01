@@ -460,10 +460,10 @@ GitHub and Pepy badges supply current counts when the README is viewed. Run
 `python scripts/build_stats.py --check` to verify that the committed table matches its
 package metadata.
 
-While Pepy is indexing vol-trading-strats, only an HTTP 404 for that exact dashboard
-produces a pending badge. A successful response supplies the real count automatically.
-Remove the slug from `PEPY_BOOTSTRAP` in `build_stats.py`, update the tests and regenerate the
-table once the dashboard is available to link it. A published total cannot revert to pending.
+For a new package awaiting Pepy indexing, add its distribution name to `PEPY_BOOTSTRAP`
+in `build_stats.py`. Only a 404 for that exact dashboard produces a pending badge. Once
+Pepy lists the project, remove the name and regenerate the table to link the dashboard.
+A published total cannot revert to pending.
 
 Trusted Publishing setup is documented by [PyPI](https://docs.pypi.org/trusted-publishers/adding-a-publisher/).
 The publisher action is pinned to [PyPA v1.14.3](https://github.com/pypa/gh-action-pypi-publish/commit/7245906fb61fa33a13554f9d5fb856fe61758086),

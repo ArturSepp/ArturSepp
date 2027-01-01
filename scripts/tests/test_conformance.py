@@ -206,6 +206,32 @@ class RegistryTests(unittest.TestCase):
                 self.assertEqual(workflow.read_text(), "changed")
                 self.assertFalse((publisher.parent / "release_guard.py").exists())
 
+    def test_vol_trading_profile_group_and_links(self):
+        title = "**Volatility and Option Modelling**, Volatility Trading Strategies"
+        readme = build_stats.README_PATH.read_text(encoding="utf-8")
+        table = build_stats.build_table().splitlines()
+        index = table.index(f"| {title} | | | | | |")
+        self.assertTrue(table[index + 1].startswith("| [StochVolModels]"))
+        row = table[index + 2]
+        self.assertTrue(row.startswith("| [VolTradingStrats]"))
+        self.assertEqual(row.split("|")[2].strip(), (
+            "Backtesting of option strategies with delta hedging, execution costs and funding"
+        ))
+        for link in (
+            "https://github.com/ArturSepp/VolTradingStrats",
+            "https://voltradingstrats.readthedocs.io/en/latest/",
+            "https://pypi.org/project/vol-trading-strats/",
+            "https://github.com/ArturSepp/VolTradingStrats/network/members",
+            "https://pepy.tech/projects/vol-trading-strats",
+        ):
+            self.assertIn(f"]({link})", row)
+        self.assertNotIn("Dynamic Option Trading Strategies", readme)
+        section = readme.split(f"### {title}\n", 1)[1].split("\n### ", 1)[0]
+        headings = [line for line in section.splitlines() if line.startswith("#### [")]
+        self.assertTrue(headings[0].startswith("#### [StochVolModels]"))
+        self.assertTrue(headings[1].startswith("#### [VolTradingStrats]"))
+        self.assertEqual(readme.count("#### [VolTradingStrats]"), 1)
+
     def test_profile_table_uses_live_metrics_for_each_package(self):
         readme = (Path(c.__file__).parent.parent / "README.md").read_text(encoding="utf-8")
         table = build_stats.build_table()
@@ -213,9 +239,8 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(set(build_stats.REPOS),
                          {p["repo"] for p in c.load_registry()["packages"]})
         self.assertEqual(readme, build_stats.replace_table(readme, table))
-        self.assertIn("| **Dynamic Option Trading Strategies** |", table)
         self.assertEqual(table.count("[VolTradingStrats]"), 1)
-        self.assertNotIn("https://pepy.tech/projects/vol-trading-strats", table)
+        self.assertNotIn("vol-trading-strats", build_stats.PEPY_BOOTSTRAP)
         for repo, slug in build_stats.REPOS.items():
             self.assertIn(f"img.shields.io/github/stars/ArturSepp/{repo}", table)
             self.assertIn(f"img.shields.io/github/forks/ArturSepp/{repo}", table)
