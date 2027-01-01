@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-31T13:07:36.371866+00:00",
+  "observed_at": "2027-01-01T13:40:32.701054+00:00",
   "mode": "online",
   "packages": [
     {
@@ -33,7 +33,7 @@
         {
           "check": "release_templates",
           "state": "pass",
-          "detail": "generated release files match reviewed template content"
+          "detail": "release files match reviewed content"
         },
         {
           "check": "published_tag",
@@ -528,6 +528,11 @@
         {
           "check": "published_tag",
           "state": "pass",
+          "detail": "v10.5.0: matches published version"
+        },
+        {
+          "check": "published_tag",
+          "state": "pass",
           "detail": "v6.10.0: matches published version"
         },
         {
@@ -743,7 +748,7 @@
         {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 10.4.0: published"
+          "detail": "main/source 10.5.0: published"
         },
         {
           "check": "pypi_metadata",
@@ -956,9 +961,14 @@
           "detail": "v2.2.0: matches published version"
         },
         {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v2.2.1: matches published version"
+        },
+        {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 2.2.0: published"
+          "detail": "main/source 2.2.1: published"
         },
         {
           "check": "pypi_metadata",
@@ -1649,6 +1659,61 @@
           "check": "development_state",
           "state": "pass",
           "detail": "main/source 6.4.0: published"
+        },
+        {
+          "check": "pypi_metadata",
+          "state": "pass",
+          "detail": "latest published summary and URL keys match"
+        },
+        {
+          "check": "github_about",
+          "state": "pass",
+          "detail": "description, homepage and required topics match"
+        }
+      ]
+    },
+    {
+      "dist": "vol-trading-strats",
+      "checks": [
+        {
+          "check": "source_metadata",
+          "state": "pass",
+          "detail": "registry matches"
+        },
+        {
+          "check": "dependency_graph",
+          "state": "pass",
+          "detail": "declared and imported stack edges allowed"
+        },
+        {
+          "check": "hygiene",
+          "state": "pass",
+          "detail": "required source files present"
+        },
+        {
+          "check": "action_pins",
+          "state": "pass",
+          "detail": "external actions pinned to full SHA"
+        },
+        {
+          "check": "workflow_retries",
+          "state": "pass",
+          "detail": "bounded HTTP and artifact reads configured"
+        },
+        {
+          "check": "release_templates",
+          "state": "pass",
+          "detail": "release files match reviewed content"
+        },
+        {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v0.4.0: matches published version"
+        },
+        {
+          "check": "development_state",
+          "state": "pass",
+          "detail": "main/source 0.4.0: published"
         },
         {
           "check": "pypi_metadata",
