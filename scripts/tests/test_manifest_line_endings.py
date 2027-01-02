@@ -27,11 +27,13 @@ FACTOR_MODELS_BLOCK = BLOCK.replace(
     shutil.which("pwsh"), "PowerShell 7 is required for the local policy tool"
 )
 class ManifestLineEndingTests(unittest.TestCase):
-    def check_source(self, source, *, factor_models=None, previous=None):
+    def check_source(self, source, *, factor_models=None, previous=None, baseline=None):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             sources = {"Package": source}
             reviewed_blocks = {"Package": BLOCK}
+            if baseline and "; scoped Package amendment" in source:
+                reviewed_blocks["Package"] = FACTOR_MODELS_BLOCK.replace("FactorModels", "Package")
             packages = [{"local_dir": "Package"}]
             if previous is not None:
                 sources["Previous"] = previous
@@ -49,6 +51,7 @@ class ManifestLineEndingTests(unittest.TestCase):
                 json.dumps(
                     {
                         "agent_core_version": "1.6",
+                        **({"agent_core_date": baseline} if baseline else {}),
                         "packages": packages,
                     }
                 ),
@@ -100,6 +103,12 @@ class ManifestLineEndingTests(unittest.TestCase):
             BLOCK, previous=previous.replace("Never", "Always")
         ).stderr)
         self.assertIn("differs from registry version", self.check_source(BLOCK, previous=BLOCK).stderr)
+
+    def test_all_packages_can_have_scoped_amendments_with_a_declared_baseline(self):
+        source = FACTOR_MODELS_BLOCK.replace("FactorModels", "Package")
+        result = self.check_source(source, baseline="2026-09-13")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotEqual(self.check_source(BLOCK, baseline="2026-08-01").returncode, 0)
 
     def test_crlf_source_matches_the_same_manifest(self):
         result = self.check_source(BLOCK.replace("\n", "\r\n"))

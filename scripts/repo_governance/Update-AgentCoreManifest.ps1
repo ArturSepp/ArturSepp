@@ -15,6 +15,12 @@ if (-not $RepositoriesRoot) {
 $repositoriesRootPath = (Resolve-Path -LiteralPath $RepositoriesRoot).Path
 $digests = [ordered]@{}
 $syncDates = [System.Collections.Generic.HashSet[string]]::new()
+# Scoped amendments can cover every package on the current version.
+# A declared baseline must also agree with any remaining unamended stamps.
+if ($publicRegistry.PSObject.Properties['agent_core_date']) {
+    $baseline = [datetime]::ParseExact([string]$publicRegistry.agent_core_date, 'yyyy-MM-dd', [cultureinfo]::InvariantCulture)
+    [void]$syncDates.Add($baseline.ToString('yyyy-MM-dd', [cultureinfo]::InvariantCulture))
+}
 
 foreach ($package in $publicRegistry.packages) {
     $agentsPath = Join-Path (Join-Path $repositoriesRootPath $package.local_dir) 'AGENTS.md'

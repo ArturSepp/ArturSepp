@@ -318,6 +318,7 @@
     }
   ],
   "agent_core_version": "1.8",
+  "agent_core_date": "2026-12-28",
   "historical_release_gaps": {
     "optimalportfolios": {
       "7.1.0": {

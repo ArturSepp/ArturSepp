@@ -26,7 +26,8 @@ historical artifact provenance, numerical results or every README/docs conventio
 The reviewed `agent_core_manifest.json` hashes the entire generated agent block. During a
 rollout, a package can pin its published `agent_core_version` in `public_registry.json`.
 Remove that pin when the package adopts the shared version and update its reviewed hash.
-The manifest date records the shared version's sync date. Release
+The registry's `agent_core_date` preserves the shared sync date when every package has a
+scoped amendment. Any unamended block on the shared version must still match that date. Release
 files are compared with their reviewed templates, so edits retaining a current stamp fail.
 Historical provenance gaps stay visible as `known-gap`, independently of new missing-tag failures.
 
