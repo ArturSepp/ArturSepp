@@ -23,7 +23,11 @@ PyPI version with artifacts uploaded since 2026-08-01. The source version may be
 GitHub Release pages are optional. This initial checker covers metadata, the approved graph,
 import bans, tracked hygiene, action pins and tag/version consistency. It does not certify
 historical artifact provenance, numerical results or every README/docs convention.
-The reviewed `agent_core_manifest.json` hashes the entire generated agent block. Release
+The reviewed `agent_core_manifest.json` hashes the entire generated agent block. During a
+rollout, a package can pin its published `agent_core_version` in `public_registry.json`.
+Remove that pin when the package adopts the shared version and update its reviewed hash.
+The registry's `agent_core_date` preserves the shared sync date when every package has a
+scoped amendment. Any unamended block on the shared version must still match that date. Release
 files are compared with their reviewed templates, so edits retaining a current stamp fail.
 Historical provenance gaps stay visible as `known-gap`, independently of new missing-tag failures.
 

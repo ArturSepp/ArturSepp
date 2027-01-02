@@ -46,7 +46,7 @@ jobs:
           ref: main
           fetch-depth: 0
           persist-credentials: false
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
       - name: Resolve the tag and validate release identity
@@ -59,9 +59,12 @@ jobs:
           uv sync --locked --group test
 {{PROJECT_SDK}}          uv run --no-sync pytest{{PYTEST_ARGS}}
 {{PROJECT_EXTRA_TESTS}}      - name: Build the tagged documentation with warnings as errors
+        env:
+          UV_PYTHON: "3.13"
+          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/release-docs-env
         run: |
           uv sync --locked --extra docs
-{{PROJECT_SDK}}          uv run --no-sync python -m sphinx -E -W --keep-going -b html docs "$RUNNER_TEMP/release-docs"
+{{DOCS_SDK}}          uv run --no-sync python -m sphinx -E -W --keep-going -b html docs "$RUNNER_TEMP/release-docs"
       - name: Build one sdist and its wheel
         run: |
           uv build --sdist --out-dir "$RUNNER_TEMP/release-dist"

@@ -1,18 +1,18 @@
 {
-  "version": "1.6",
-  "date": "2026-09-13",
+  "version": "1.8",
+  "date": "2026-12-28",
   "sha256": {
-    "FactorModels": "d7b2e13bb1811ed5ab6aed2b18ad77c152c196594ce0d112ca14e86c494b8b82",
-    "QuantInvestStrats": "7dd33ab5607fcb422c7594fff9ebb4631209b8c33ac4cf4c9df01e869a0f43d8",
-    "OptimalPortfolios": "6c1aa7a5ab459842b88ef14eb4cf9add53727bcb1db477f6e438b2cb87a9fe7b",
-    "FactorLasso": "e6cadfe2369a09e065fa68529a16c1aba091a82a0b353245581ef73a3e07eb64",
+    "QuantInvestStrats": "033a3ddb0a2eeb285a84f383489d7dde346438b70363e5845f512a79982f5cd1",
+    "FactorModels": "c1638c9e131ac54d5dbb26fe9dba7d58614bca3ad2b8cdea4dd9c8b8ad850a4b",
+    "OptimalPortfolios": "0a41cda5add21962c19e6097f26530b689a801aabe6fcd765a85e32558b1023c",
+    "FactorLasso": "5f47ac6babf09de80ce0608e24b08b731c233b5ffa905e02b47a68ef6b5e9a32",
     "BloombergFetch": "46ef114e372560a2ee91f2d95981c711760ad9fb57d2585d0de001668ab55ad6",
-    "StochVolModels": "c487bbec368f97073d74ce1644f070d91a26962cfa8f1e12bd0aa5b360c940b6",
+    "StochVolModels": "d47b7e21a568f92144d33fcbe8b6068b70a7be1bb77c2dee8e585df67d2af171",
     "TrendFollowingSystems": "7ebd13326bfc257fea86b38f38d4084c70326e0eab060de4212d21335df43a43",
-    "PrivateAssets": "fda1b6739f5ca58047428af0667c7bec416e0c560f8781e958be23ffe63f5b07",
+    "PrivateAssets": "e87aa7aab014b9af78e8acb143e4c68b563347c0b7a59d23323b289f03eed79a",
     "GoalBasedAllocation": "1a998057af6e61e1e23e7ecccf2f11e11a0ad44ff1e90275f7412bfd076f4874",
-    "VanillaOptionPricers": "f7373c3b0002049ec2f8bd1f139d1faed264ea996c7a7adb5e5c5a7d6e07e0cf",
-    "OptionChainAnalytics": "425aeced9d8c70e8c41da55edbccd9992465698f000575665b2e0d50a53c2955",
+    "VanillaOptionPricers": "febe6ca053ad8f80369fb49d174e4092910ebc5369c5cca04c958acdb0e30823",
+    "OptionChainAnalytics": "084d400abeac83e734748367c540a9e64baf13da945a4c197a377841fcc43802",
     "VolTradingStrats": "8b9ce2b3718f318a4a5c7fd700ee55d801dd022bf15feaff8ef1d37e633fd646"
   }
 }

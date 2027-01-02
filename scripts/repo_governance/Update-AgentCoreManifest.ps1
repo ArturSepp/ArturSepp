@@ -15,6 +15,12 @@ if (-not $RepositoriesRoot) {
 $repositoriesRootPath = (Resolve-Path -LiteralPath $RepositoriesRoot).Path
 $digests = [ordered]@{}
 $syncDates = [System.Collections.Generic.HashSet[string]]::new()
+# Scoped amendments can cover every package on the current version.
+# A declared baseline must also agree with any remaining unamended stamps.
+if ($publicRegistry.PSObject.Properties['agent_core_date']) {
+    $baseline = [datetime]::ParseExact([string]$publicRegistry.agent_core_date, 'yyyy-MM-dd', [cultureinfo]::InvariantCulture)
+    [void]$syncDates.Add($baseline.ToString('yyyy-MM-dd', [cultureinfo]::InvariantCulture))
+}
 
 foreach ($package in $publicRegistry.packages) {
     $agentsPath = Join-Path (Join-Path $repositoriesRootPath $package.local_dir) 'AGENTS.md'
@@ -32,11 +38,15 @@ foreach ($package in $publicRegistry.packages) {
         '(?<amendment>; scoped ' + $packageName + ' amendment)? -->'
     $stamp = [regex]::Match($matches[0].Value, $stampPattern)
     if (-not $stamp.Success) { throw "$($package.local_dir): missing generated block sync stamp." }
-    if ($stamp.Groups[2].Value -ne [string]$publicRegistry.agent_core_version) {
-        throw "$($package.local_dir): block version $($stamp.Groups[2].Value) differs from registry version $($publicRegistry.agent_core_version)."
+    $expectedVersion = [string]$publicRegistry.agent_core_version
+    if ($package.PSObject.Properties['agent_core_version']) {
+        $expectedVersion = [string]$package.agent_core_version
+    }
+    if ($stamp.Groups[2].Value -ne $expectedVersion) {
+        throw "$($package.local_dir): block version $($stamp.Groups[2].Value) differs from registry version $expectedVersion."
     }
     # The manifest date records the shared sync. The digest covers later scoped amendments.
-    if (-not $stamp.Groups['amendment'].Success) {
+    if ($expectedVersion -eq $publicRegistry.agent_core_version -and -not $stamp.Groups['amendment'].Success) {
         [void]$syncDates.Add($stamp.Groups[1].Value)
     }
     $bytes = [Text.Encoding]::UTF8.GetBytes($matches[0].Value)

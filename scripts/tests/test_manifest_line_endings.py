@@ -27,12 +27,20 @@ FACTOR_MODELS_BLOCK = BLOCK.replace(
     shutil.which("pwsh"), "PowerShell 7 is required for the local policy tool"
 )
 class ManifestLineEndingTests(unittest.TestCase):
-    def check_source(self, source, *, factor_models=None):
+    def check_source(self, source, *, factor_models=None, previous=None, baseline=None):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             sources = {"Package": source}
             reviewed_blocks = {"Package": BLOCK}
+            if baseline and "; scoped Package amendment" in source:
+                reviewed_blocks["Package"] = FACTOR_MODELS_BLOCK.replace("FactorModels", "Package")
+            packages = [{"local_dir": "Package"}]
+            if previous is not None:
+                sources["Previous"] = previous
+                reviewed_blocks["Previous"] = BLOCK.replace("v1.6", "v1.5").replace("09-13", "08-01")
+                packages.append({"local_dir": "Previous", "agent_core_version": "1.5"})
             if factor_models is not None:
+                packages.append({"local_dir": "FactorModels"})
                 sources["FactorModels"] = factor_models
                 reviewed_blocks["FactorModels"] = FACTOR_MODELS_BLOCK
             for name, content in sources.items():
@@ -43,7 +51,8 @@ class ManifestLineEndingTests(unittest.TestCase):
                 json.dumps(
                     {
                         "agent_core_version": "1.6",
-                        "packages": [{"local_dir": name} for name in sources],
+                        **({"agent_core_date": baseline} if baseline else {}),
+                        "packages": packages,
                     }
                 ),
                 encoding="utf-8",
@@ -85,6 +94,21 @@ class ManifestLineEndingTests(unittest.TestCase):
     def test_lf_source_matches(self):
         result = self.check_source(BLOCK)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_pinned_version_keeps_its_own_date_and_requires_reviewed_content(self):
+        previous = BLOCK.replace("v1.6", "v1.5").replace("09-13", "08-01")
+        result = self.check_source(BLOCK, previous=previous)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Previous: digest differs", self.check_source(
+            BLOCK, previous=previous.replace("Never", "Always")
+        ).stderr)
+        self.assertIn("differs from registry version", self.check_source(BLOCK, previous=BLOCK).stderr)
+
+    def test_all_packages_can_have_scoped_amendments_with_a_declared_baseline(self):
+        source = FACTOR_MODELS_BLOCK.replace("FactorModels", "Package")
+        result = self.check_source(source, baseline="2026-09-13")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotEqual(self.check_source(BLOCK, baseline="2026-08-01").returncode, 0)
 
     def test_crlf_source_matches_the_same_manifest(self):
         result = self.check_source(BLOCK.replace("\n", "\r\n"))

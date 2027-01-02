@@ -15,9 +15,9 @@ if ($SetupTools) {
     Expand-Archive -LiteralPath $archive -DestinationPath (Join-Path $toolRoot 'actionlint-1.7.12') -Force
 }
 $selected = @($registry.repositories | Where-Object {
-    $_.visibility -eq 'public-package' -and ($All -or $_.name -eq $Repo -or $_.directory -eq $Repo)
+    $_.visibility -in @('public-package', 'public-preview') -and ($All -or $_.name -eq $Repo -or $_.directory -eq $Repo)
 })
-if ($selected.Count -eq 0) { throw 'Select a public package with -Repo or -All.' }
+if ($selected.Count -eq 0) { throw 'Select a public package or preview with -Repo or -All.' }
 foreach ($entry in $selected) {
     $root = Join-Path $stackRoot $entry.directory
     $current = (& git -C $root config --local --get core.hooksPath)

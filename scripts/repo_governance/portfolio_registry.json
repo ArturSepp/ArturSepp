@@ -152,16 +152,6 @@
       }
     },
     {
-      "name": "SigmaStrats",
-      "directory": "SigmaStrats",
-      "visibility": "private-research",
-      "python_environment": "SigmaStrats312",
-      "tasks": {
-        "check": {"steps": [{"name": "Compile core, papers, examples and tests", "kind": "module", "module": "compileall", "no_bytecode": true, "arguments": ["-q", "src", "papers", "examples", "tests"]}]},
-        "test": {"steps": [{"name": "Offline pytest suite", "kind": "module", "module": "pytest", "no_bytecode": true, "arguments": ["-q", "-rs", "-m", "not local_data"]}]}
-      }
-    },
-    {
       "name": "StochVolModels",
       "directory": "StochVolModels",
       "visibility": "public-package",

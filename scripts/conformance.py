@@ -137,8 +137,21 @@ def render_release_template(name: str, package: dict) -> str:
         return render_guard(content, package["import"], timezone)
     if name != "release.yml":
         return content
+
+    def sdk_install(interpreter: str) -> str:
+        sdk = package.get("release_external_sdk")
+        if not sdk:
+            return ""
+        return (
+            f"          uv pip install --python {interpreter} "
+            f"--index-url={shlex.quote(sdk['index_url'])} {shlex.quote(sdk['requirement'])}\n"
+        )
+
     numerical = profile == "windows-numerical"
     replacements = {
+        "PROJECT_SDK": sdk_install(".venv"),
+        "DOCS_SDK": sdk_install('"$UV_PROJECT_ENVIRONMENT/bin/python"'),
+        "WHEEL_SDK": sdk_install('"$RUNNER_TEMP/release-wheel-env/bin/python"'),
         "PROJECT_NAVIGATION": (
             "      - name: Verify advertised navigation against the tagged source\n"
             "        run: python tools/check_navigation_refs.py --require-current-source\n"
@@ -159,11 +172,6 @@ def render_release_template(name: str, package: dict) -> str:
         content = content.replace("{{" + key + "}}", value)
     for key, value in (("DIST", package["dist"]), ("IMPORT", package["import"]), ("TIER", package["tier"])):
         content = content.replace("{{" + key + "}}", value)
-    sdk = package.get("release_external_sdk")
-    command = ""
-    if sdk:
-        command = "          uv pip install --python {python} --index-url=" + shlex.quote(sdk["index_url"]) + " " + shlex.quote(sdk["requirement"]) + "\n"
-    content = content.replace("{{PROJECT_SDK}}", command.format(python=".venv") if command else "").replace("{{WHEEL_SDK}}", command.format(python='"$RUNNER_TEMP/release-wheel-env/bin/python"') if command else "")
     return render_workflow(content, package["import"])
 
 
@@ -267,8 +275,9 @@ def offline_checks(root: Path, package: dict, registry: dict) -> list[dict]:
     if not (root / ".gitattributes").exists():
         hygiene.append("missing .gitattributes")
     agent = (root / "AGENTS.md").read_text(encoding="utf-8") if (root / "AGENTS.md").exists() else ""
-    if f"agent core v{registry['agent_core_version']}" not in agent:
-        hygiene.append(f"agent core stamp differs from v{registry['agent_core_version']}")
+    version = package.get("agent_core_version", registry["agent_core_version"])
+    if f"agent core v{version}" not in agent:
+        hygiene.append(f"agent core stamp differs from v{version}")
     manifest = json.loads(AGENT_MANIFEST.read_text(encoding="utf-8"))
     try:
         if manifest["version"] != registry["agent_core_version"] or agent_block_digest(agent) != manifest["sha256"][package["local_dir"]]:

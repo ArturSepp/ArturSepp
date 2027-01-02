@@ -159,15 +159,76 @@ class RegistryTests(unittest.TestCase):
             workflow.write_text(workflow.read_text(encoding="utf-8").replace("skip-existing: false", "skip-existing: true"), encoding="utf-8")
             self.assertEqual(c.generated_release_drift(root, package), [".github/workflows/release.yml"])
 
+    def test_release_setup_uv_pin_and_validation_python(self):
+        setup = (
+            "      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2\n"
+            "        with:\n"
+            '          python-version: "3.12"\n'
+        )
+        for package in c.load_registry()["packages"]:
+            with self.subTest(repo=package["repo"]):
+                workflow = c.render_release_template("release.yml", package)
+                self.assertEqual(workflow.count(setup), 1)
+
+    def test_release_docs_use_a_separate_python_313_environment(self):
+        docs = (
+            "      - name: Build the tagged documentation with warnings as errors\n"
+            "        env:\n"
+            '          UV_PYTHON: "3.13"\n'
+            "          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/release-docs-env\n"
+            "        run: |\n"
+            "          uv sync --locked --extra docs\n"
+        )
+        for package in c.load_registry()["packages"]:
+            with self.subTest(repo=package["repo"]):
+                workflow = c.render_release_template("release.yml", package)
+                self.assertEqual(workflow.count(docs), 1)
+                self.assertEqual(workflow.count("UV_PYTHON:"), 1)
+                self.assertEqual(workflow.count("UV_PROJECT_ENVIRONMENT:"), 1)
+
+    def test_only_stochvolmodels_limits_release_threads(self):
+        for package in c.load_registry()["packages"]:
+            workflow = c.render_release_template("release.yml", package)
+            for library in ("OPENBLAS", "OMP", "MKL", "NUMBA", "NUMEXPR"):
+                with self.subTest(repo=package["repo"], library=library):
+                    key = f"{library}_NUM_THREADS"
+                    if package["import"] == "stochvolmodels":
+                        self.assertIn(f'\n  {key}: "1"\n', workflow.split("\njobs:\n")[0])
+                    else:
+                        self.assertNotIn(key, workflow)
+
+    def test_release_artifact_policy_is_scoped_and_ordered(self):
+        check = 'python .github/scripts/check_paper_policy.py --artifacts "$RUNNER_TEMP/release-dist"'
+        for package in c.load_registry()["packages"]:
+            with self.subTest(repo=package["repo"]):
+                workflow = c.render_release_template("release.yml", package)
+                if package["import"] not in ("trendfollowing", "factorlasso"):
+                    self.assertNotIn(check, workflow)
+                    continue
+                self.assertEqual(workflow.count(check), 1)
+                self.assertLess(workflow.index("uv build --wheel"), workflow.index(check))
+                twine = workflow.index("uvx --from twine twine check")
+                if package["import"] == "trendfollowing":
+                    self.assertLess(workflow.index(check), twine)
+                else:
+                    self.assertLess(twine, workflow.index(check))
+
     def test_bloomberg_release_installs_external_sdk_after_each_environment_sync(self):
         packages = c.load_registry()["packages"]
         package = next(p for p in packages if p["import"] == "bbg_fetch")
         workflow = c.render_release_template("release.yml", package)
         index = "--index-url=https://blpapi.bloomberg.com/repository/releases/python/simple blpapi"
         self.assertEqual(workflow.count(index), 3)
-        for sync in ("uv sync --locked --group test", "uv sync --locked --extra docs"):
-            self.assertIn(sync + "\n          uv pip install --python .venv " + index, workflow)
-        self.assertNotIn(index, c.render_release_template("release.yml", packages[0]))
+        for sync, interpreter in (
+            ("uv sync --locked --group test", ".venv"),
+            ("uv sync --locked --extra docs", '"$UV_PROJECT_ENVIRONMENT/bin/python"'),
+            ('uv pip install --python "$RUNNER_TEMP/release-wheel-env/bin/python" "$RUNNER_TEMP/release-dist/"*.whl',
+             '"$RUNNER_TEMP/release-wheel-env/bin/python"'),
+        ):
+            self.assertIn(f"{sync}\n          uv pip install --python {interpreter} {index}", workflow)
+        for other in packages:
+            if other["import"] != "bbg_fetch":
+                self.assertNotIn(index, c.render_release_template("release.yml", other))
 
     def test_factormodels_navigation_gate_is_scoped_and_precedes_release_builds(self):
         packages = c.load_registry()["packages"]
