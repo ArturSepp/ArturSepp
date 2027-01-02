@@ -184,9 +184,14 @@ def render_workflow(content: str, module: str) -> str:
             "          uv sync --locked --group test\n",
             "          uv sync --locked --group test --group lint\n",
         )
-    if module == "factorlasso":
-        step = "      - name: Import the installed wheel outside the checkout\n"
-        content = content.replace(
-            step, '          python .github/scripts/check_paper_policy.py --artifacts "$RUNNER_TEMP/release-dist"\n' + step,
+    if module == "stochvolmodels":
+        limits = "".join(
+            f'  {library}_NUM_THREADS: "1"\n'
+            for library in ("OPENBLAS", "OMP", "MKL", "NUMBA", "NUMEXPR")
         )
+        content = content.replace("\nenv:\n", "\nenv:\n" + limits, 1)
+    if module in ("factorlasso", "trendfollowing"):
+        check = '          python .github/scripts/check_paper_policy.py --artifacts "$RUNNER_TEMP/release-dist"\n'
+        twine = '          uvx --from twine twine check "$RUNNER_TEMP/release-dist/"*\n'
+        content = content.replace(twine, check + twine if module == "trendfollowing" else twine + check, 1)
     return content

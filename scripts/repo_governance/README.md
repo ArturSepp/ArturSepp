@@ -8,6 +8,14 @@ The local execution registry is `portfolio_registry.json`. Public package identi
 dependency edges, and release policy remain in `../public_registry.json`; the policy check proves
 that the public-package entries in both registries agree.
 
+Use `public-preview` for a public source checkout awaiting package launch. It supports the
+local launcher and commit hooks. Keep the release registry and its dependency graph unchanged
+until launch, then switch the entry to `public-package` when adding the package there.
+
+VolTradingStrats uses `C:\Python\VolTradingStrats312` and selects the checkout's `src` for
+local checks. The verification task checks source dependencies and runs the offline engine
+and portable QF replication tests in separate processes. Both suites exclude licensed data.
+
 From any registered checkout:
 
 ```powershell
@@ -20,11 +28,8 @@ Use `-Repo <name>` from elsewhere, `-All` for a sequential portfolio run, and `-
 the exact external-interpreter commands. `verify` runs the registered `check`, `test`, and any
 additional repository verification steps. The launcher reports any unsupported phases as skips.
 
-SigmaStrats compiles `src`, `papers`, `examples` and `tests` and runs the offline pytest suite from
-the checkout root. Its module steps set `no_bytecode` to pass `-B` before `-m`. Install the project
-in editable mode with the locked test group in its external environment. The private replay
-requires market data and runs separately with `-m pytest -q -rs -m local_data` after the input
-preparation described in the SigmaStrats QF replication guide.
+SigmaStrats has retired from the registry. Use `-Repo VolTradingStrats -Task verify`
+for the option strategy engine and portable QF study.
 
 A single-repository command or commit hook does not require other registered checkouts to
 exist on this machine. Selecting a missing checkout still fails; the portfolio-wide policy

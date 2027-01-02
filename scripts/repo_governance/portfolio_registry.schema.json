@@ -18,7 +18,7 @@
         "properties": {
           "name": {"type": "string", "minLength": 1},
           "directory": {"type": "string", "minLength": 1},
-          "visibility": {"enum": ["public-profile", "public-package", "private-package", "private-research"]},
+          "visibility": {"enum": ["public-profile", "public-package", "public-preview", "private-package", "private-research"]},
           "python_environment": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
           "use_src_on_pythonpath": {"type": "boolean"},
           "artifact_policy": {

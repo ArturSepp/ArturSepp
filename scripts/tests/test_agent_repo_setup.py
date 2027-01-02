@@ -83,17 +83,36 @@ Set-Location -LiteralPath {self.quote(cwd)}
         self.assert_success("Invoke-Repo.ps1", arguments="-Task check -DryRun",
                             expected="0 failures")
 
-    def test_sigma_strats_verify_uses_src_layout_and_offline_tests(self):
+    def test_sigma_strats_is_retired_from_the_registry(self):
         registry = json.loads((GOVERNANCE / "portfolio_registry.json").read_text(encoding="utf-8"))
-        sigma = next(repo for repo in registry["repositories"] if repo["name"] == "SigmaStrats")
-        self.assertEqual(sigma["python_environment"], "SigmaStrats312")
-        self.present["tasks"] = sigma["tasks"]
+        for entry in registry["repositories"]:
+            with self.subTest(repository=entry["name"]):
+                self.assertNotEqual(entry["name"].casefold(), "sigmastrats")
+                self.assertNotEqual(entry["directory"].casefold(), "sigmastrats")
+                self.assertNotEqual(entry["python_environment"].casefold(), "sigmastrats312")
+
+    def test_vol_trading_strats_uses_its_own_source_and_separate_offline_suites(self):
+        registry = json.loads((GOVERNANCE / "portfolio_registry.json").read_text(encoding="utf-8"))
+        entries = [r for r in registry["repositories"] if r["name"] == "VolTradingStrats"]
+        self.assertEqual(len(entries), 1)
+        vts = entries[0]
+        self.assertEqual(vts["directory"], "VolTradingStrats")
+        self.assertEqual(vts["python_environment"], "VolTradingStrats312")
+        self.assertTrue(vts["use_src_on_pythonpath"])
+        self.assertEqual(vts["visibility"], "public-package")
+        self.present["tasks"] = vts["tasks"]
         for shell in SHELLS:
             with self.subTest(shell=shell):
                 result = self.run_script(shell, "Invoke-Repo.ps1", arguments="-Task verify -DryRun")
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                self.assertIn("-B -m compileall -q src papers examples tests", result.stdout)
-                self.assertIn("-B -m pytest -q -rs -m 'not local_data' -o ", result.stdout)
+                self.assertIn(".github/contracts.py source", result.stdout)
+                self.assertNotIn("SigmaStrats", result.stdout)
+                steps = [line.partition(" -B -m ")[2].partition(" -o ")[0]
+                         for line in result.stdout.splitlines() if line.startswith("[test] ")]
+                self.assertEqual(steps, [
+                    "pytest -q -rs -m 'not local_data'",
+                    "pytest -q -rs -m 'not local_data' papers/crypto_options_qf_2024/replication/tests",
+                ])
                 self.assertIn("0 failures; 0 unsupported phases", result.stdout)
 
     def test_registered_source_is_scoped_to_one_repository(self):

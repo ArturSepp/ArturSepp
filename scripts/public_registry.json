@@ -118,7 +118,8 @@
       "topics": [
         "python",
         "quantitative-finance"
-      ]
+      ],
+      "agent_core_version": "1.6"
     },
     {
       "repo": "StochVolModels",
@@ -127,7 +128,7 @@
       "import": "stochvolmodels",
       "release_test_profile": "windows-numerical",
       "rtd": "stochvolmodels",
-      "summary": "Fourier-transform pricing, Monte Carlo validation, and calibration of European options under stochastic-volatility models in Python",
+      "summary": "Valuation, calibration and simulation of stochastic volatility models in Python, with the reference implementation of the log-normal model with quadratic drift",
       "tagline": "stochastic-volatility pricing and calibration",
       "core": [
         "vanilla_option_pricers"
@@ -190,7 +191,8 @@
           ],
           "reason": "Guarded maintainer-only dataset regeneration function"
         }
-      ]
+      ],
+      "agent_core_version": "1.6"
     },
     {
       "repo": "privateassets",
@@ -236,7 +238,8 @@
       ],
       "extra_url_keys": [
         "Paper"
-      ]
+      ],
+      "agent_core_version": "1.6"
     },
     {
       "repo": "VanillaOptionPricers",
@@ -277,7 +280,14 @@
       "tier": "T1",
       "topics": [
         "python",
-        "quantitative-finance"
+        "quantitative-finance",
+        "options",
+        "option-chain",
+        "implied-volatility",
+        "volatility-surface",
+        "derivatives",
+        "market-data",
+        "deribit"
       ]
     },
     {
@@ -303,10 +313,11 @@
         "options",
         "options-trading",
         "volatility-trading"
-      ]
+      ],
+      "agent_core_version": "1.6"
     }
   ],
-  "agent_core_version": "1.6",
+  "agent_core_version": "1.8",
   "historical_release_gaps": {
     "optimalportfolios": {
       "7.1.0": {

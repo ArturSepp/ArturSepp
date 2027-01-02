@@ -32,11 +32,15 @@ foreach ($package in $publicRegistry.packages) {
         '(?<amendment>; scoped ' + $packageName + ' amendment)? -->'
     $stamp = [regex]::Match($matches[0].Value, $stampPattern)
     if (-not $stamp.Success) { throw "$($package.local_dir): missing generated block sync stamp." }
-    if ($stamp.Groups[2].Value -ne [string]$publicRegistry.agent_core_version) {
-        throw "$($package.local_dir): block version $($stamp.Groups[2].Value) differs from registry version $($publicRegistry.agent_core_version)."
+    $expectedVersion = [string]$publicRegistry.agent_core_version
+    if ($package.PSObject.Properties['agent_core_version']) {
+        $expectedVersion = [string]$package.agent_core_version
+    }
+    if ($stamp.Groups[2].Value -ne $expectedVersion) {
+        throw "$($package.local_dir): block version $($stamp.Groups[2].Value) differs from registry version $expectedVersion."
     }
     # The manifest date records the shared sync. The digest covers later scoped amendments.
-    if (-not $stamp.Groups['amendment'].Success) {
+    if ($expectedVersion -eq $publicRegistry.agent_core_version -and -not $stamp.Groups['amendment'].Success) {
         [void]$syncDates.Add($stamp.Groups[1].Value)
     }
     $bytes = [Text.Encoding]::UTF8.GetBytes($matches[0].Value)
