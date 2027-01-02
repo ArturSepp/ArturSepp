@@ -1,5 +1,5 @@
 {
-  "observed_at": "2027-01-01T13:40:32.701054+00:00",
+  "observed_at": "2027-01-02T12:15:52.600375+00:00",
   "mode": "online",
   "packages": [
     {
@@ -17,8 +17,8 @@
         },
         {
           "check": "hygiene",
-          "state": "fail",
-          "detail": "agent core stamp differs from v1.6; agent core content differs from reviewed manifest"
+          "state": "pass",
+          "detail": "required source files present"
         },
         {
           "check": "action_pins",
@@ -357,8 +357,8 @@
         },
         {
           "check": "hygiene",
-          "state": "fail",
-          "detail": "agent core stamp differs from v1.6; agent core content differs from reviewed manifest"
+          "state": "pass",
+          "detail": "required source files present"
         },
         {
           "check": "action_pins",
@@ -372,8 +372,8 @@
         },
         {
           "check": "release_templates",
-          "state": "fail",
-          "detail": ".github/workflows/release.yml"
+          "state": "pass",
+          "detail": "release files match reviewed content"
         },
         {
           "check": "published_tag",
@@ -389,6 +389,11 @@
           "check": "published_tag",
           "state": "pass",
           "detail": "v0.10.0: matches published version"
+        },
+        {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v0.11.0: matches published version"
         },
         {
           "check": "published_tag",
@@ -433,7 +438,7 @@
         {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 0.10.0: published"
+          "detail": "main/source 0.11.0: published"
         },
         {
           "check": "pypi_metadata",
@@ -462,8 +467,8 @@
         },
         {
           "check": "hygiene",
-          "state": "fail",
-          "detail": "agent core stamp differs from v1.6; agent core content differs from reviewed manifest"
+          "state": "pass",
+          "detail": "required source files present"
         },
         {
           "check": "action_pins",
@@ -477,8 +482,8 @@
         },
         {
           "check": "release_templates",
-          "state": "fail",
-          "detail": ".github/workflows/release.yml"
+          "state": "pass",
+          "detail": "release files match reviewed content"
         },
         {
           "check": "published_tag",
@@ -777,8 +782,8 @@
         },
         {
           "check": "hygiene",
-          "state": "fail",
-          "detail": "agent core stamp differs from v1.6; agent core content differs from reviewed manifest"
+          "state": "pass",
+          "detail": "required source files present"
         },
         {
           "check": "action_pins",
@@ -792,8 +797,8 @@
         },
         {
           "check": "release_templates",
-          "state": "fail",
-          "detail": ".github/workflows/release.yml"
+          "state": "pass",
+          "detail": "release files match reviewed content"
         },
         {
           "check": "published_tag",
@@ -1012,8 +1017,8 @@
         },
         {
           "check": "release_templates",
-          "state": "fail",
-          "detail": ".github/workflows/release.yml"
+          "state": "pass",
+          "detail": "release files match reviewed content"
         },
         {
           "check": "published_tag",
@@ -1077,8 +1082,8 @@
       "checks": [
         {
           "check": "source_metadata",
-          "state": "fail",
-          "detail": "summary"
+          "state": "pass",
+          "detail": "registry matches"
         },
         {
           "check": "dependency_graph",
@@ -1087,8 +1092,8 @@
         },
         {
           "check": "hygiene",
-          "state": "fail",
-          "detail": "agent core stamp differs from v1.6; agent core content differs from reviewed manifest"
+          "state": "pass",
+          "detail": "required source files present"
         },
         {
           "check": "action_pins",
@@ -1102,8 +1107,8 @@
         },
         {
           "check": "release_templates",
-          "state": "fail",
-          "detail": ".github/workflows/release.yml"
+          "state": "pass",
+          "detail": "release files match reviewed content"
         },
         {
           "check": "published_tag",
@@ -1197,13 +1202,13 @@
         },
         {
           "check": "pypi_metadata",
-          "state": "fail",
-          "detail": "latest published metadata differs; requires next release"
+          "state": "pass",
+          "detail": "latest published summary and URL keys match"
         },
         {
           "check": "github_about",
-          "state": "fail",
-          "detail": "description"
+          "state": "pass",
+          "detail": "description, homepage and required topics match"
         }
       ]
     },
@@ -1237,8 +1242,8 @@
         },
         {
           "check": "release_templates",
-          "state": "fail",
-          "detail": ".github/workflows/release.yml"
+          "state": "pass",
+          "detail": "release files match reviewed content"
         },
         {
           "check": "published_tag",
@@ -1292,8 +1297,8 @@
         },
         {
           "check": "hygiene",
-          "state": "fail",
-          "detail": "agent core stamp differs from v1.6; agent core content differs from reviewed manifest"
+          "state": "pass",
+          "detail": "required source files present"
         },
         {
           "check": "action_pins",
@@ -1307,8 +1312,8 @@
         },
         {
           "check": "release_templates",
-          "state": "fail",
-          "detail": ".github/workflows/release.yml"
+          "state": "pass",
+          "detail": "release files match reviewed content"
         },
         {
           "check": "published_tag",
@@ -1319,6 +1324,11 @@
           "check": "published_tag",
           "state": "pass",
           "detail": "v0.11.0.post1: matches published version"
+        },
+        {
+          "check": "published_tag",
+          "state": "pass",
+          "detail": "v0.13.0: matches published version"
         },
         {
           "check": "published_tag",
@@ -1338,7 +1348,7 @@
         {
           "check": "development_state",
           "state": "pass",
-          "detail": "main/source 0.13.0: prepared/unpublished; GitHub Release page optional"
+          "detail": "main/source 0.13.0: published"
         },
         {
           "check": "pypi_metadata",
@@ -1382,8 +1392,8 @@
         },
         {
           "check": "release_templates",
-          "state": "fail",
-          "detail": ".github/workflows/release.yml"
+          "state": "pass",
+          "detail": "release files match reviewed content"
         },
         {
           "check": "published_tag",
@@ -1457,8 +1467,8 @@
         },
         {
           "check": "hygiene",
-          "state": "fail",
-          "detail": "agent core stamp differs from v1.6; agent core content differs from reviewed manifest"
+          "state": "pass",
+          "detail": "required source files present"
         },
         {
           "check": "action_pins",
@@ -1472,8 +1482,8 @@
         },
         {
           "check": "release_templates",
-          "state": "fail",
-          "detail": ".github/workflows/release.yml"
+          "state": "pass",
+          "detail": "release files match reviewed content"
         },
         {
           "check": "published_tag",
@@ -1547,8 +1557,8 @@
         },
         {
           "check": "hygiene",
-          "state": "fail",
-          "detail": "agent core stamp differs from v1.6; agent core content differs from reviewed manifest"
+          "state": "pass",
+          "detail": "required source files present"
         },
         {
           "check": "action_pins",
@@ -1562,8 +1572,8 @@
         },
         {
           "check": "release_templates",
-          "state": "fail",
-          "detail": ".github/workflows/release.yml"
+          "state": "pass",
+          "detail": "release files match reviewed content"
         },
         {
           "check": "published_tag",
